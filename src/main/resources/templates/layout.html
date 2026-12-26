@@ -12,7 +12,7 @@
 <header th:fragment="store" class="store">
     <nav>
         <a th:replace="~{layout :: logo}"></a>
-        <a class="menu" href="/dashboard/products"><svg aria-hidden="true"><use href="/assets/icons.svg#grid"/></svg>Каталог</a>
+        <button class="menu" type="button" aria-haspopup="dialog" aria-controls="catalog-panel"><svg aria-hidden="true"><use href="/assets/icons.svg#grid"/></svg>Каталог</button>
         <form class="search" action="/dashboard/products">
             <input type="search" name="keyword" aria-label="Поиск" placeholder="Поиск по магазину" th:value="${param.keyword}">
             <button aria-label="Найти"><svg aria-hidden="true"><use href="/assets/icons.svg#search"/></svg></button>
@@ -23,6 +23,22 @@
         <a sec:authorize="isAuthenticated()" href="/dashboard/profile" aria-label="Профиль"><svg aria-hidden="true"><use href="/assets/icons.svg#user"/></svg><span>Профиль</span></a>
         <a sec:authorize="isAnonymous()" href="/auth/login" aria-label="Войти"><svg aria-hidden="true"><use href="/assets/icons.svg#user"/></svg><span>Войти</span></a>
     </nav>
+    <dialog id="catalog-panel" aria-labelledby="catalog-title" th:with="tiles=${tiles != null ? tiles : @storeView.categoryTiles()}">
+        <div class="dialog-body">
+            <div class="row dialog-title">
+                <h2 id="catalog-title">Каталог</h2>
+                <a class="all-items" href="/dashboard/products">Все товары →</a>
+                <button class="dismiss" type="button" aria-label="Закрыть">×</button>
+            </div>
+            <div class="tiles" id="groups">
+                <a th:each="tile : ${tiles}" th:href="@{/dashboard/products(category=${tile.key})}" th:attr="data-type=${tile.key}">
+                    <h3 th:text="${categories[tile.key]}"></h3>
+                    <img loading="lazy" th:if="${tile.value.imageUrl}" th:src="${tile.value.imageUrl}" alt="">
+                    <svg aria-hidden="true"><use href="/assets/icons.svg#arrow"/></svg>
+                </a>
+            </div>
+        </div>
+    </dialog>
 </header>
 <header th:fragment="admin" class="backoffice">
     <nav>

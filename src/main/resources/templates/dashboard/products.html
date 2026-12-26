@@ -5,30 +5,38 @@
 <header th:replace="~{layout :: store}"></header>
 <main>
 <div class="crumb"><a href="/">Главная</a> / Каталог</div>
-<div class="row heading"><h1><span th:text="${#strings.isEmpty(filter.keyword) ? 'Каталог' : 'Поиск · ' + filter.keyword}"></span> <sup th:text="${result.totalElements}"></sup></h1>
+<div class="row heading"><h1><span th:text="${#strings.isEmpty(filter.keyword) ? categories.getOrDefault(filter.category ?: '', 'Каталог') : 'Поиск · ' + filter.keyword}"></span> <sup th:text="${result.totalElements}"></sup></h1>
     <div class="row">
-        <button class="pale" id="toggle" type="button" aria-controls="prices" aria-expanded="false"><svg aria-hidden="true"><use href="/assets/icons.svg#filter"/></svg>Цена</button>
+        <button id="toggle" type="button" aria-controls="filter-panel" aria-haspopup="dialog">
+            <svg aria-hidden="true"><use href="/assets/icons.svg#filter"/></svg>Фильтры
+            <b id="applied" th:with="n=${(#strings.isEmpty(filter.category) ? 0 : 1) + (filter.minPrice != null or filter.maxPrice != null ? 1 : 0)}" th:hidden="${n == 0}" th:text="${n}"></b>
+        </button>
         <select name="sort" form="filters" aria-label="Сортировка" data-submit>
             <option value="">По умолчанию</option><option value="asc" th:selected="${filter.sort == 'asc'}">Сначала дешевле</option>
             <option value="desc" th:selected="${filter.sort == 'desc'}">Сначала дороже</option>
         </select>
     </div>
 </div>
-<form id="filters" action="/dashboard/products">
-    <input type="hidden" name="keyword" th:value="${filter.keyword}">
-    <div class="compact-groups"><select th:replace="~{layout :: categories(${filter.category})}"></select></div>
-    <div class="row prices" id="prices" th:hidden="${filter.minPrice == null and filter.maxPrice == null}">
-        <input aria-label="Минимальная цена" type="number" step=".01" min="0" placeholder="От, ₽" name="minPrice" th:value="${filter.minPrice}">
-        <input aria-label="Максимальная цена" type="number" step=".01" min="0" placeholder="До, ₽" name="maxPrice" th:value="${filter.maxPrice}">
-        <button>Применить</button>
-    </div>
-    <div class="chips">
-        <button class="chip" type="button" data-category="" th:classappend="${#strings.isEmpty(filter.category)} ? 'active'">Все товары</button>
-        <button class="chip" type="button" th:each="c : ${categories}" th:attr="data-category=${c.key}" th:text="${c.value}" th:classappend="${filter.category == c.key} ? 'active'"></button>
-    </div>
-    <div class="reset-filter"><a th:if="${!#strings.isEmpty(filter.keyword) or filter.minPrice != null or filter.maxPrice != null}" href="/dashboard/products">Сбросить</a>
-    </div>
-</form>
+<dialog id="filter-panel" aria-labelledby="filter-title">
+    <form class="dialog-body stack" id="filters" action="/dashboard/products">
+        <div class="row dialog-title">
+            <h2 id="filter-title">Фильтры</h2>
+            <button type="button" class="dismiss" aria-label="Закрыть">×</button>
+        </div>
+        <input type="hidden" name="keyword" th:value="${filter.keyword}">
+        <label>Категория<select th:replace="~{layout :: categories(${filter.category})}"></select></label>
+        <fieldset><legend>Цена, ₽</legend>
+            <div class="price-range">
+                <input aria-label="Минимальная цена" type="number" step=".01" min="0" placeholder="От" name="minPrice" th:value="${filter.minPrice}">
+                <input aria-label="Максимальная цена" type="number" step=".01" min="0" placeholder="До" name="maxPrice" th:value="${filter.maxPrice}">
+            </div>
+        </fieldset>
+        <div class="row actions">
+            <button type="button" class="link" id="clear-filters">Сбросить</button>
+            <button type="submit">Применить</button>
+        </div>
+    </form>
+</dialog>
 <div th:replace="~{layout :: cards(false)}"></div>
 <section class="panel" th:if="${result.empty}"><h2>Ничего не найдено</h2><a href="/dashboard/products">Сбросить фильтры</a></section>
 <div th:replace="~{layout :: pager}"></div>

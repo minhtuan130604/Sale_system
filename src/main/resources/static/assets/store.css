@@ -18,7 +18,7 @@ small{font-size:13px;font-weight:600}
 sup{font-size:15px;letter-spacing:0}
 svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
 button,input,textarea,select,.btn{font:inherit;border:1px solid var(--line);border-radius:11px;padding:12px 16px;min-width:0;background:#fff;color:inherit;max-width:100%}
-button,.btn,.row,.item,nav,nav a,.search,.heading a,.tiles,.info,.chips,footer,.pager,.hero-actions,.stats a,.tools{display:flex;align-items:center;gap:10px}
+button,.btn,.row,.item,nav,nav a,.search,.heading a,.tiles,.info,footer,.pager,.hero-actions,.stats a,.tools{display:flex;align-items:center;gap:10px}
 button,.btn,.menu{border:0;justify-content:center;cursor:pointer;background:var(--ink);color:white;font-size:14px;font-weight:700;transition:background .18s;padding:13px 20px;white-space:nowrap}
 button:hover,.btn:hover,.menu:hover{background:#393939;color:white}
 button:disabled{opacity:.45;cursor:default}
@@ -79,11 +79,8 @@ main:has(.campaign){padding-top:24px}
 .service-info a,.panel>a:not(.item),.review-link{font-weight:700;text-decoration:underline;text-underline-offset:4px}
 .crumb{color:var(--muted);display:flex;gap:12px;margin-bottom:26px;flex-wrap:wrap}
 .crumb+.heading{margin-top:0;flex-wrap:wrap}
-.heading button,.heading select,.chip{background:white;color:var(--ink);border:1px solid var(--line);font-size:14px;padding:10px 15px}
-.chips{flex-wrap:wrap;padding-bottom:24px}
-.chip{border-radius:30px}
-.chip.active,.chip:hover,.heading button[aria-expanded=true]{background:var(--ink);color:white}
-.prices,.pager{justify-content:center;margin:15px 0;flex-wrap:wrap}
+.heading button,.heading select{background:white;color:var(--ink);border:1px solid var(--line);font-size:14px;padding:10px 15px}
+.pager{justify-content:center;margin:15px 0;flex-wrap:wrap}
 .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:33px 18px}
 article{position:relative;display:flex;flex-direction:column;min-width:0}
 article>a{flex:1}
@@ -246,9 +243,7 @@ body:has(.backoffice){padding-left:235px;background:#f7f7f6}
   .monthly h2{margin:0}
   .stage{height:290px}
   .crumb{font-size:12px;margin-bottom:16px}
-  .heading button,.heading select,.chip{padding:9px 12px;font-size:13px}
-  .chips{gap:6px;padding-bottom:15px}
-  .prices input{width:44%}
+  .heading button,.heading select{padding:9px 12px;font-size:13px}
   .item{gap:12px}
   .item img{width:50px;height:50px}
   .panel{padding:18px}
@@ -265,12 +260,31 @@ body:has(.backoffice){padding-left:235px;background:#f7f7f6}
 }
 @media(max-width:365px){nav{gap:10px}.store .menu svg{display:none}.hero-actions{gap:10px}.campaign{padding:18px}.hero-actions strong{font-size:15px}.tiles a{padding:12px}.tiles h3{font-size:14px}article strong{font-size:15px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-.compact-groups,#show-groups{display:none}
-.reset-filter a{display:inline-block;margin-bottom:16px;text-decoration:underline}
-@media(max-width:900px){
-  .compact-groups{display:block;margin-bottom:16px}
-  .compact-groups select{width:100%;font-weight:650}
-  #filters .chips{display:none}
-  #show-groups{display:flex;width:100%;margin-top:12px;background:var(--fog);color:var(--ink)}
-  .tiles:not(.expanded):has(+ #show-groups:not([hidden])) a:nth-child(n+5){display:none}
+body:has(dialog[open]){overflow:hidden}
+dialog{border:none;border-radius:22px;padding:0;width:min(94vw,1050px);max-width:96vw;max-height:90dvh;overscroll-behavior:contain;color:var(--ink);box-shadow:0 20px 70px #0002}
+dialog::backdrop{background:rgb(17 18 20 / 46%);backdrop-filter:blur(4px)}
+.dialog-body{padding:26px}
+.dialog-title{margin-bottom:20px}
+.dialog-title h2{font-size:26px}
+.all-items{margin-left:auto;font-size:14px;font-weight:700}
+.dismiss{width:36px;height:36px;font:24px/1 Arial;padding:0;flex:none;border-radius:50%;background:var(--fog);color:var(--ink)}
+.dismiss:hover{background:#e5e5e5;color:black}
+#filter-panel{width:min(92vw,420px)}
+#filter-panel .dialog-title{margin:0}
+#filters fieldset{margin:0;padding:0;border:0;min-width:0}
+#filters legend{margin-bottom:7px;padding:0}
+.price-range{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;font-weight:500}
+.actions{border-top:1px solid var(--line);padding-top:18px}
+#applied{border-radius:50%;background:var(--ink);color:white;min-width:19px;font-size:12px}
+#catalog-panel .tiles a{height:125px;padding:15px}
+#catalog-panel .tiles h3{font-size:16px}
+@media(max-width:680px){
+  .dialog-body{padding:16px}
+  .dialog-title h2{font-size:21px}
+  .all-items{font-size:12px}
+  #catalog-panel .tiles a{height:101px;padding:11px}
+  #catalog-panel .tiles h3{font-size:14px}
+  .crumb+.heading>.row{width:100%;gap:6px}
+  .heading #toggle{gap:5px;padding:9px}
+  .heading select{flex:1}
 }

@@ -6,33 +6,35 @@ if (count) {
     }).catch(() => { count.hidden = true; });
 }
 const filters = document.getElementById('filters');
-document.querySelectorAll('[data-category]').forEach(button => {
-    button.addEventListener('click', () => {
-        filters.elements.category.value = button.dataset.category;
-        filters.requestSubmit();
-    });
-});
-document.querySelector('.compact-groups select')?.addEventListener('change', () => filters.requestSubmit());
-const expand = document.querySelector('#show-groups');
-if (expand) {
-    const groups = document.querySelector('#groups');
-    const label = expand.textContent;
-    expand.hidden = false;
-    expand.onclick = () => {
-        const open = groups.classList.toggle('expanded');
-        expand.textContent = open ? 'Свернуть' : label;
-        expand.setAttribute('aria-expanded', String(open));
-        if (!open) groups.scrollIntoView({block:'center'});
+document.querySelectorAll('button[aria-haspopup="dialog"]').forEach(trigger => {
+    const panel = document.getElementById(trigger.getAttribute('aria-controls'));
+    trigger.onclick = () => {
+        panel.showModal();
+        panel.scrollTop = 0;
     };
-}
+    panel.querySelector('.dismiss').onclick = () => panel.close();
+    panel.onclick = event => {
+        if (event.target === panel) panel.close();
+    };
+});
 document.querySelector('[data-submit]')?.addEventListener('change', () => filters.requestSubmit());
-const toggle = document.getElementById('toggle');
-if (toggle) {
-    const prices = document.getElementById('prices');
-    toggle.setAttribute('aria-expanded', String(!prices.hidden));
-    toggle.onclick = () => {
-        prices.hidden = !prices.hidden;
-        toggle.setAttribute('aria-expanded', String(!prices.hidden));
+const filterPanel = document.querySelector('#filter-panel');
+if (filterPanel) {
+    const {category, minPrice, maxPrice} = filters.elements;
+    const validate = () => {
+        maxPrice.setCustomValidity(minPrice.valueAsNumber > maxPrice.valueAsNumber
+            ? 'Максимальная цена должна быть не ниже минимальной' : '');
+    };
+    filters.oninput = validate;
+    filterPanel.onclose = () => {
+        for (const field of [category, minPrice, maxPrice]) field.value = field.dataset.original;
+        validate();
+    };
+    for (const field of [category, minPrice, maxPrice]) field.dataset.original = field.value;
+    document.querySelector('#clear-filters').onclick = () => {
+        category.value = minPrice.value = maxPrice.value = '';
+        validate();
+        filters.requestSubmit();
     };
 }
 document.querySelectorAll('[data-confirm]').forEach(form => {
