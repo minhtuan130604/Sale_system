@@ -15,7 +15,8 @@ public class AuthController {
     private final Environment environment;
 
     @GetMapping({"/auth/login", "/auth/login-page"})
-    String login(Model model) {
+    String login(Model model, @RequestParam(defaultValue = "") String next) {
+        model.addAttribute("next", next);
         model.addAttribute("demo", environment.matchesProfiles("demo"));
         return "login";
     }

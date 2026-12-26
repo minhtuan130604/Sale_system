@@ -10,11 +10,11 @@
     <section class="panel">
         <div class="item" th:each="line : ${cart.lines}" th:with="p=${line.product}">
             <img th:if="${p.imageUrl}" th:src="${p.imageUrl}" alt="">
-            <div class="grow"><h3 th:text="${p.name}"></h3><span th:replace="~{layout :: money(${p.price})}"></span> за шт.</div>
+            <div class="grow"><a th:href="@{/dashboard/products/{id}(id=${p.id})}"><h3 th:text="${p.name}"></h3></a><span th:replace="~{layout :: money(${p.price})}"></span> за шт.</div>
             <div class="row step">
                 <form method="post" th:action="@{/dashboard/cart/decrease/{id}(id=${p.id})}"><button aria-label="Уменьшить" th:disabled="${line.quantity == 1}">−</button></form>
                 <b th:text="${line.quantity}"></b>
-                <form method="post" th:action="@{/dashboard/cart/increase/{id}(id=${p.id})}"><button aria-label="Увеличить">+</button></form>
+                <form method="post" th:action="@{/dashboard/cart/increase/{id}(id=${p.id})}"><button aria-label="Увеличить" th:disabled="${line.quantity >= 99}">+</button></form>
             </div>
             <strong><span th:replace="~{layout :: money(${line.totalPrice})}"></span></strong>
             <form method="post" th:action="@{/dashboard/cart/remove/{id}(id=${p.id})}"><button class="link" aria-label="Удалить"><svg aria-hidden="true"><use href="/assets/icons.svg#close"/></svg></button></form>
@@ -24,8 +24,8 @@
     <form class="panel stack" th:action="@{/dashboard/orders/checkout}" method="post">
         <h2>Ваш заказ</h2><div class="row">Количество <b th:text="${cart.count}"></b></div>
         <strong class="row">Итого <span th:replace="~{layout :: money(${cart.total})}"></span></strong>
-        <input type="hidden" name="expectedTotal" th:value="${cart.total}">
-        <p>Самовывоз · Оплата при получении</p><button>Оформить заказ <svg aria-hidden="true"><use href="/assets/icons.svg#arrow"/></svg></button>
+        <input type="hidden" name="contents" th:value="${cart.contents}"><input type="hidden" name="expectedTotal" th:value="${cart.total}">
+        <div class="summary">Самовывоз<br>Оплата при получении</div><button>Оформить заказ <svg aria-hidden="true"><use href="/assets/icons.svg#arrow"/></svg></button>
     </form>
 </div>
 </main>

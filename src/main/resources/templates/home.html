@@ -1,13 +1,39 @@
 <!doctype html>
-<html lang="ru" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout :: head('L&P')}"></head>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head('Магазин электроники')}"></head>
 <body>
-<header th:replace="~{layout :: guest}"></header>
+<header th:replace="~{layout :: store}"></header>
 <main>
-<div class="auth"><div class="intro"><small>L&amp;P &nbsp; / &nbsp; Электроника</small><h1>Техника для<br>вашего ритма.</h1><img src="/assets/demo/rog.jpg" alt="Ноутбук"></div>
-<section class="panel stack"><h1>Добро пожаловать</h1><p>Выбирайте смартфоны, ноутбуки и аксессуары. Сохраняйте понравившиеся товары и следите за заказами.</p>
-<a class="btn" href="/dashboard/products">В каталог <svg aria-hidden="true"><use href="/assets/icons.svg#arrow"/></svg></a><a href="/auth/register">Создать аккаунт</a></section></div>
+<section class="campaign" th:if="${hero != null}">
+    <div class="eyebrow"><i></i> Apple &nbsp; / &nbsp; Смартфоны</div>
+    <h1 th:text="${hero.name}"></h1>
+    <p th:text="${hero.description}"></p>
+    <div class="hero-actions"><a class="btn" th:href="@{/dashboard/products/{id}(id=${hero.id})}">Подробнее <svg aria-hidden="true"><use href="/assets/icons.svg#arrow"/></svg></a>
+        <strong th:text="${@storeView.rubles(hero.price)}"></strong></div>
+</section>
+<section class="campaign plain" th:unless="${hero != null}">
+    <div class="eyebrow"><i></i> L&amp;P</div><h1>Магазин электроники</h1>
+    <a class="btn" href="/dashboard/products">Смотреть каталог <svg aria-hidden="true"><use href="/assets/icons.svg#arrow"/></svg></a>
+</section>
+<section th:unless="${tiles.empty}">
+    <div class="heading row"><h2>Категории</h2><a href="/dashboard/products">Весь каталог <svg aria-hidden="true"><use href="/assets/icons.svg#arrow"/></svg></a></div>
+    <div class="tiles">
+        <a th:each="tile : ${tiles}" th:href="@{/dashboard/products(category=${tile.key})}" th:attr="data-type=${tile.key}">
+            <h3 th:text="${categories[tile.key]}"></h3>
+            <img th:if="${tile.value.imageUrl}" th:src="${tile.value.imageUrl}" alt="">
+            <svg aria-hidden="true"><use href="/assets/icons.svg#arrow"/></svg>
+        </a>
+    </div>
+</section>
+<section th:unless="${products.empty}">
+    <div class="heading row"><h2>В центре внимания</h2></div>
+    <div th:replace="~{layout :: cards(false)}"></div>
+</section>
+<section class="service-info">
+    <div><svg aria-hidden="true"><use href="/assets/icons.svg#box"/></svg><h3>Самовывоз</h3><p>Дождитесь подтверждения в разделе «Заказы».</p></div>
+    <div><svg aria-hidden="true"><use href="/assets/icons.svg#bag"/></svg><h3>Оплата при получении</h3><p>Оформите заказ без предоплаты.</p></div>
+    <div><svg aria-hidden="true"><use href="/assets/icons.svg#chat"/></svg><h3>Есть вопрос?</h3><a href="/dashboard/support">Написать в поддержку →</a></div>
+</section>
 </main>
 <footer th:replace="~{layout :: footer}"></footer>
-</body>
-</html>
+</body></html>

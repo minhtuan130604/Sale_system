@@ -5,7 +5,7 @@
 <header th:replace="~{layout :: store}"></header>
 <main>
 <h1>Избранное</h1>
-<p th:if="${products.empty}">Нажмите на сердце рядом с товаром, чтобы сохранить его здесь.</p>
+<p class="panel" th:if="${products.empty}"><a href="/dashboard/products">В каталог →</a><br>Нажмите на сердце рядом с товаром, чтобы сохранить его здесь.</p>
 <div th:replace="~{layout :: cards(true)}"></div>
 </main>
 <footer th:replace="~{layout :: footer}"></footer>

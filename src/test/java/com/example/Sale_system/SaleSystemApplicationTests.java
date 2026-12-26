@@ -64,7 +64,7 @@ class SaleSystemApplicationTests {
 
     @Test void newCartIsEmptyAndCannotCheckout() {
         assertEquals(0, cart.summary(buyer.getId()).count());
-        assertThrows(IllegalArgumentException.class, () -> cart.checkout(buyer.getId(), BigDecimal.ZERO));
+        assertThrows(IllegalArgumentException.class, () -> cart.checkout(buyer.getId(), BigDecimal.ZERO, ""));
     }
 
     @Test void removalTargetsOneProductAndCountMeansUnits() {
@@ -83,9 +83,9 @@ class SaleSystemApplicationTests {
         cart.change(id, phone.getId(), "add");
         cart.change(id, phone.getId(), "increase");
         cart.change(id, phone.getId(), "increase");
-        assertThrows(IllegalArgumentException.class, () -> cart.checkout(id, BigDecimal.ONE));
+        assertThrows(IllegalArgumentException.class, () -> cart.checkout(id, BigDecimal.ONE, cart.summary(id).getContents()));
         assertEquals(3, cart.summary(id).count());
-        var order = cart.checkout(id, new BigDecimal("0.30"));
+        var order = cart.checkout(id, new BigDecimal("0.30"), cart.summary(id).getContents());
         phone.setPrice(BigDecimal.TEN);
         products.save(phone);
         var saved = orders.findByIdAndUserId(order.getId(), id).orElseThrow();
@@ -96,10 +96,11 @@ class SaleSystemApplicationTests {
     @Test void simultaneousConfirmationsProduceOneOrder() throws Exception {
         Long id = buyer.getId();
         cart.change(id, phone.getId(), "add");
+        var contents = cart.summary(id).getContents();
         var gate = new CyclicBarrier(2);
         Callable<Integer> checkout = () -> {
             gate.await(10, TimeUnit.SECONDS);
-            try { cart.checkout(id, phone.getPrice()); return 1; }
+            try { cart.checkout(id, phone.getPrice(), contents); return 1; }
             catch (IllegalArgumentException empty) { return 0; }
         };
         try (var pool = Executors.newFixedThreadPool(2)) {
@@ -114,7 +115,7 @@ class SaleSystemApplicationTests {
         User other = customer();
         cart.change(buyer.getId(), phone.getId(), "add");
         mvc.perform(post("/dashboard/orders/checkout").with(as(buyer)).with(csrf())
-                .param("expectedTotal","0.10").param("userId", other.getId().toString()))
+                .param("expectedTotal","0.10").param("contents", cart.summary(buyer.getId()).getContents()).param("userId", other.getId().toString()))
                 .andExpect(status().is3xxRedirection());
         var order = orders.findByUserIdOrderByOrderDateDesc(buyer.getId()).getFirst();
         mvc.perform(get("/dashboard/orders/" + order.getId()).with(as(other))).andExpect(status().isNotFound());
@@ -173,5 +174,29 @@ class SaleSystemApplicationTests {
         assertThrows(IllegalArgumentException.class, () -> sales.updateOrderStatus(pending.getId(), OrderStatus.Completed));
         sales.updateOrderStatus(pending.getId(), OrderStatus.Cancelled);
         assertThrows(IllegalArgumentException.class, () -> sales.updateOrderStatus(pending.getId(), OrderStatus.Shipped));
+    }
+
+    @Test void publicBrowsingButNoAnonymousChanges() throws Exception {
+        mvc.perform(get("/")).andExpect(status().isOk());
+        mvc.perform(get("/dashboard/products")).andExpect(status().isOk());
+        mvc.perform(get("/dashboard/products/" + phone.getId())).andExpect(status().isOk());
+        mvc.perform(post("/dashboard/cart/quick/" + phone.getId()).with(csrf()))
+                .andExpect(status().is3xxRedirection());
+    }
+
+    @Test void swappedItemsAtSamePriceMustBeConfirmedAgain() {
+        Long id = buyer.getId();
+        String contents = cart.change(id, phone.getId(), "add").getContents();
+        cart.change(id, phone.getId(), "remove");
+        cart.change(id, product("headphones", "0.10").getId(), "add");
+        assertThrows(IllegalArgumentException.class, () -> cart.checkout(id, phone.getPrice(), contents));
+        assertEquals(1, cart.summary(id).count());
+    }
+
+    @Test void repeatedFavoriteSaveIsIdempotent() throws Exception {
+        for (int i = 0; i < 2; i++)
+            mvc.perform(post("/dashboard/favorites/save/" + phone.getId()).with(as(buyer))
+                .with(csrf()).param("active","true")).andExpect(status().isOk());
+        assertEquals(1, favorites.findByUserIdOrderByIdDesc(buyer.getId()).size());
     }
 }

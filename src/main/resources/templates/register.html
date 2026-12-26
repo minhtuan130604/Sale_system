@@ -5,9 +5,7 @@
 <header th:replace="~{layout :: guest}"></header>
 <main>
 <div class="auth">
-    <div class="intro"><small>L&amp;P &nbsp; / &nbsp; Электроника</small><h1>Техника для<br>вашего ритма.</h1>
-        <img src="/assets/demo/rog.jpg" alt="Ноутбук ASUS ROG">
-    </div>
+    <div class="intro"><small>L&amp;P &nbsp; / &nbsp; Электроника</small></div>
     <section class="panel stack"><h2>Новый аккаунт</h2>
     <p class="notice" th:if="${errorMessage}" th:text="${errorMessage}"></p>
     <form class="stack" th:action="@{/auth/register}" method="post">

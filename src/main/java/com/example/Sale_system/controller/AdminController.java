@@ -33,6 +33,7 @@ public class AdminController {
         model.addAttribute("report", sales.report(period));
         model.addAttribute("totalProducts", products.count());
         model.addAttribute("totalOrders", orders.count());
+        model.addAttribute("recent", orders.findTop5ByOrderByOrderDateDesc());
         model.addAttribute("totalCustomers", users.countByRole("ROLE_CUSTOMER"));
         return "admin-dashboard";
     }

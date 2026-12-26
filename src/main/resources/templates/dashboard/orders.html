@@ -7,7 +7,7 @@
 <h1>Мои заказы</h1><section class="panel" th:if="${orders.empty}"><h2>Заказов пока нет</h2><a href="/dashboard/products">Открыть каталог →</a></section>
 <a class="panel row wrap" th:each="o : ${orders}" th:href="@{/dashboard/orders/{id}(id=${o.id})}">
     <div><h3 th:text="|Заказ № ${o.id}|"></h3><small th:text="${#temporals.format(o.orderDate,'dd.MM.yyyy · HH:mm')}"></small></div>
-    <span class="badge" th:text="${o.statusLabel}"></span>
+    <span class="grow" th:text="${o.orderItems.empty ? '' : o.orderItems[0].productName + (o.orderItems.size() > 1 ? ' и другие' : '')}"></span><span class="badge" th:text="${o.statusLabel}"></span>
     <strong><span th:replace="~{layout :: money(${o.totalPrice})}"></span></strong><svg aria-hidden="true"><use href="/assets/icons.svg#arrow"/></svg>
 </a>
 </main>

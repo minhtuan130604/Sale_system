@@ -4,14 +4,8 @@
 <body>
 <header th:replace="~{layout :: store}"></header>
 <main>
-<section class="hero" th:if="${spotlight != null and result.first and #strings.isEmpty(filter.category) and #strings.isEmpty(filter.keyword) and filter.minPrice == null and filter.maxPrice == null}">
-    <div><small>Выбор L&amp;P</small><h1 th:text="${spotlight.name}"></h1>
-        <p th:text="${spotlight.description}"></p>
-        <a class="btn" th:href="@{/dashboard/products/{id}(id=${spotlight.id})}">Подробнее <svg aria-hidden="true"><use href="/assets/icons.svg#arrow"/></svg></a>
-    </div>
-    <img th:src="${spotlight.imageUrl}" alt="">
-</section>
-<div class="row heading"><h1>Каталог <sup th:text="${result.totalElements}"></sup></h1>
+<div class="crumb"><a href="/">Главная</a> / Каталог</div>
+<div class="row heading"><h1><span th:text="${#strings.isEmpty(filter.keyword) ? 'Каталог' : 'Поиск · ' + filter.keyword}"></span> <sup th:text="${result.totalElements}"></sup></h1>
     <div class="row">
         <button class="pale" id="toggle" type="button" aria-controls="prices" aria-expanded="false"><svg aria-hidden="true"><use href="/assets/icons.svg#filter"/></svg>Цена</button>
         <select name="sort" form="filters" aria-label="Сортировка" data-submit>

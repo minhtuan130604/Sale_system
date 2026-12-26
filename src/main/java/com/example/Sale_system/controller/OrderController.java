@@ -34,10 +34,10 @@ public class OrderController {
     }
 
     @PostMapping("/checkout")
-    String checkout(@AuthenticationPrincipal CustomUserDetails user, @RequestParam BigDecimal expectedTotal,
+    String checkout(@AuthenticationPrincipal CustomUserDetails user, @RequestParam BigDecimal expectedTotal, @RequestParam String contents,
                     RedirectAttributes flash) {
         try {
-            Long id = cart.checkout(user.getId(), expectedTotal).getId();
+            Long id = cart.checkout(user.getId(), expectedTotal, contents).getId();
             flash.addFlashAttribute("created", true);
             return "redirect:/dashboard/orders/" + id;
         } catch (IllegalArgumentException ex) {

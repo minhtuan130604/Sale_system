@@ -26,6 +26,19 @@ public class FavoriteController {
     }
 
     @Transactional
+    @PostMapping("/save/{id}")
+    @ResponseBody
+    java.util.Map<String, Boolean> save(@AuthenticationPrincipal CustomUserDetails user, @PathVariable Long id,
+                                        @RequestParam boolean active) {
+        users.lockById(user.getId()).orElseThrow();
+        boolean current = favorites.existsByUserIdAndProductId(user.getId(), id);
+        if (current && !active) favorites.deleteByUserIdAndProductId(user.getId(), id);
+        if (!current && active) favorites.save(new FavoriteItem(user.getId(), products.findById(id)
+                .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND))));
+        return java.util.Map.of("active", active);
+    }
+
+    @Transactional
     @PostMapping("/{id}")
     String toggle(@AuthenticationPrincipal CustomUserDetails user, @PathVariable Long id,
                   @RequestParam(defaultValue = "false") boolean savedPage,

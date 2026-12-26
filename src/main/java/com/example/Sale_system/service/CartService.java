@@ -18,7 +18,13 @@ public class CartService {
     private final UserRepository users;
     private final OrderRepository orders;
 
-    public record Summary(List<CartItem> lines, int count, BigDecimal total) {}
+    public record Summary(List<CartItem> lines, int count, BigDecimal total) {
+        public String getContents() {
+            return lines.stream().map(line -> line.getProduct().getId() + ":" + line.getQuantity()
+                    + ":" + line.getProduct().getPrice().stripTrailingZeros().toPlainString())
+                    .collect(java.util.stream.Collectors.joining(","));
+        }
+    }
 
     @Transactional(readOnly = true)
     public Summary summary(Long userId) {
@@ -57,10 +63,12 @@ public class CartService {
         return summary(userId);
     }
 
-    public Order checkout(Long userId, BigDecimal expectedTotal) {
+    public Order checkout(Long userId, BigDecimal expectedTotal, String contents) {
         User user = lock(userId);
         Summary cart = summary(userId);
         if (cart.lines().isEmpty()) throw new IllegalArgumentException("Корзина пуста");
+        if (!cart.getContents().equals(contents))
+            throw new IllegalArgumentException("Состав или цена изменились. Проверьте корзину ещё раз.");
         if (expectedTotal == null || cart.total().compareTo(expectedTotal) != 0)
             throw new IllegalArgumentException("Сумма изменилась. Проверьте корзину ещё раз.");
         Order order = new Order();

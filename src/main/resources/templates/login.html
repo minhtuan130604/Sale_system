@@ -5,13 +5,11 @@
 <header th:replace="~{layout :: guest}"></header>
 <main>
 <div class="auth">
-    <div class="intro"><small>L&amp;P &nbsp; / &nbsp; Электроника</small><h1>Техника для<br>вашего ритма.</h1>
-        <img src="/assets/demo/rog.jpg" alt="Ноутбук ASUS ROG">
-    </div>
-    <section class="panel stack"><h2>Вход в магазин</h2>
+    <div class="intro"><small>L&amp;P &nbsp; / &nbsp; Электроника</small></div>
+    <section class="panel stack"><h2>Вход в аккаунт</h2><p th:if="${!#strings.isEmpty(next)}">После входа вы вернётесь к покупкам.</p>
     <p class="notice" th:if="${param.error}">Неверный логин или пароль</p>
     <p class="notice" th:if="${param.registered}">Аккаунт создан. Войдите в магазин.</p>
-    <form class="stack" th:action="@{/auth/login}" method="post">
+    <form class="stack" th:action="@{/auth/login}" method="post"><input type="hidden" name="next" th:value="${next}">
         <label>Логин<input name="username" required autocomplete="username"></label>
         <label>Пароль<input type="password" name="password" required autocomplete="current-password"></label>
         <button>Войти <svg aria-hidden="true"><use href="/assets/icons.svg#arrow"/></svg></button>
@@ -19,7 +17,7 @@
     <a href="/auth/register">Создать аккаунт</a>
     <div class="notice" th:if="${demo}">
         <b>Демо · Вход без ввода пароля</b>
-        <form class="row wrap" th:action="@{/auth/login}" method="post" style="margin-top:10px">
+        <form class="row wrap" th:action="@{/auth/login}" method="post" style="margin-top:10px"><input type="hidden" name="next" th:value="${next}">
             <input type="hidden" name="password" value="local-demo">
             <button type="submit" name="username" value="buyer">Покупатель</button>
             <button type="submit" name="username" value="admin">Администратор</button>

@@ -8,12 +8,12 @@
 
 ```powershell
 .\mvnw.cmd clean package
-java -jar .\target\Sale_system-0.0.1-SNAPSHOT.jar --spring.profiles.active=demo
+java -jar .\target\Sale_system-0.0.1-SNAPSHOT.jar --spring.profiles.active=demo --server.port=8082
 ```
 
-На Linux или macOS используйте `./mvnw clean package` и `java -jar target/Sale_system-0.0.1-SNAPSHOT.jar --spring.profiles.active=demo`.
+На Linux или macOS используйте `./mvnw clean package` и `java -jar target/Sale_system-0.0.1-SNAPSHOT.jar --spring.profiles.active=demo --server.port=8082`.
 
-Откройте [страницу входа](http://127.0.0.1:8080/auth/login). В режиме demo есть кнопки **Покупатель** и **Администратор**. Для ручного входа используйте `buyer` или `admin`, пароль `local-demo`. Для одновременной проверки двух ролей откройте второе приватное окно.
+Откройте [витрину](http://127.0.0.1:8082/) и нажмите «Войти». В режиме demo есть кнопки **Покупатель** и **Администратор**. Для ручного входа используйте `buyer` или `admin`, пароль `local-demo`. Для одновременной проверки двух ролей откройте второе приватное окно.
 
 1. Добавьте в корзину два разных товара. Удалите один, у второго измените количество.
 2. Нажмите «Оформить заказ». Проверьте сумму и номер заказа.
@@ -30,6 +30,8 @@ java -jar .\target\Sale_system-0.0.1-SNAPSHOT.jar --spring.profiles.active=demo
 
 ## Проверка
 
-`./mvnw clean verify` запускает девять интеграционных тестов с H2. Для повторной проверки с PostgreSQL переменные SHOP_TEST_URL и SHOP_TEST_USER должны указывать исключительно на одноразовую пустую тестовую БД. Тестовый профиль использует create-drop и пустой пароль. Не подключайте к нему рабочую базу.
+`./mvnw clean verify` запускает двенадцать интеграционных тестов с H2. Для повторной проверки с PostgreSQL переменные SHOP_TEST_URL и SHOP_TEST_USER должны указывать исключительно на одноразовую пустую тестовую БД. Тестовый профиль использует create-drop и пустой пароль. Не подключайте к нему рабочую базу.
 
 [Разбор и план развития на вьетнамском языке](docs/REVIEW-VI.md)
+
+[Интерфейс V2 и запуск в Windows](docs/UI-V2.md)

@@ -2,14 +2,14 @@
 <html lang="ru" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{layout :: head('Поддержка')}"></head>
 <body>
-<header th:replace="~{layout :: store}"></header>
+<header th:replace="${personal != null} ? ~{layout :: store} : ~{layout :: admin}"></header>
 <main>
 <h1>Поддержка</h1>
 <form class="panel stack" th:if="${personal}" th:action="@{/dashboard/support}" method="post">
     <label>Ваш вопрос<textarea rows="3" name="message" maxlength="1000" required></textarea></label>
     <button>Отправить</button>
 </form>
-<a th:unless="${personal}" href="/admin/dashboard">← К управлению</a>
+<p class="panel" th:if="${tickets.empty}">Обращений пока нет.</p>
 <div th:each="ticket : ${tickets}" class="panel"><div class="row wrap"><b th:text="${ticket.username}"></b>
     <small th:text="${#temporals.format(ticket.requestDate,'dd.MM.yyyy · HH:mm')}"></small><span class="badge" th:text="${ticket.status}"></span></div>
     <p th:text="${ticket.message}"></p><form th:if="${personal == null and ticket.status != 'Решено'}" method="post" th:action="@{/admin/support/{id}/resolve(id=${ticket.id})}"><button>Отметить решённым</button></form>

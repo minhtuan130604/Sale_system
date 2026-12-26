@@ -28,9 +28,9 @@ public class ProductController {
                    @AuthenticationPrincipal CustomUserDetails user, Model model) {
         var result = catalog.search(filter, page);
         model.addAttribute("result", result);
-        model.addAttribute("spotlight", result.stream().filter(p -> "laptops".equals(p.getCategory()) && p.getImageUrl() != null).findFirst().orElse(null));
+
         model.addAttribute("products", result.getContent());
-        model.addAttribute("saved", favorites.findByUserIdOrderByIdDesc(user.getId()).stream()
+        model.addAttribute("saved", user == null ? List.of() : favorites.findByUserIdOrderByIdDesc(user.getId()).stream()
                 .map(item -> item.getProduct().getId()).toList());
         return "dashboard/products";
     }
@@ -46,7 +46,8 @@ public class ProductController {
     }
 
     @GetMapping("/{id}")
-    String details(@PathVariable Long id, Model model) {
+    String details(@PathVariable Long id, Model model, @AuthenticationPrincipal CustomUserDetails user) {
+        model.addAttribute("liked", user != null && favorites.existsByUserIdAndProductId(user.getId(), id));
         model.addAttribute("product", get(id));
         model.addAttribute("reviews", reviews.findByProductId(id));
         return "dashboard/product";

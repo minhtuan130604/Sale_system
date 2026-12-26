@@ -21,6 +21,16 @@ public class CartController {
         return "dashboard/cart";
     }
 
+    @PostMapping("/quick/{id}")
+    @ResponseBody
+    java.util.Map<String, Object> quick(@AuthenticationPrincipal CustomUserDetails user, @PathVariable Long id) {
+        try {
+            return java.util.Map.of("count", cart.change(user.getId(), id, "add").count());
+        } catch (IllegalArgumentException ex) {
+            return java.util.Map.of("error", ex.getMessage());
+        }
+    }
+
     @GetMapping("/count")
     @ResponseBody
     java.util.Map<String, Integer> count(@AuthenticationPrincipal CustomUserDetails user) {

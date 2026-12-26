@@ -4,9 +4,9 @@
 <body>
 <header th:replace="~{layout :: admin}"></header>
 <main>
-<h1>Заказы</h1>
+<h1>Заказы</h1><div class="tools"><input type="search" id="find-order" placeholder="Номер заказа или имя" aria-label="Поиск заказов"><select id="state" aria-label="Статус"><option value="">Все статусы</option><option value="Pending">Ожидают подтверждения</option><option value="Processing">В обработке</option><option value="Shipped">Отправлены</option><option value="Completed">Завершены</option><option value="Cancelled">Отменены</option></select></div><p id="no-orders" hidden>Заказы не найдены</p>
 <p th:if="${orders.empty}">Заказов пока нет</p>
-<section class="panel" th:each="o : ${orders}">
+<section class="panel" th:each="o : ${orders}" th:attr="data-state=${o.status}">
     <div class="row wrap"><strong th:text="|№ ${o.id} · ${o.user.name}|"></strong>
         <small th:text="${#temporals.format(o.orderDate,'dd.MM.yyyy · HH:mm')}"></small>
         <span class="badge" th:text="${o.statusLabel}"></span></div>
