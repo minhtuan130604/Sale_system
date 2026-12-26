@@ -15,7 +15,7 @@
 <div class="checkout">
     <section class="panel"><div class="row"><h3>Последние заказы</h3><a href="/admin/orders">Все →</a></div>
         <p class="empty" th:if="${recent.empty}">Здесь появятся первые заказы магазина.</p>
-        <a class="item" href="/admin/orders" th:each="o:${recent}"><b th:text="|№ ${o.id}|"></b><span class="grow" th:text="${o.user.name}"></span><span class="badge" th:text="${o.statusLabel}"></span><b th:text="${@storeView.rubles(o.totalPrice)}"></b></a>
+        <a class="item" href="/admin/orders" th:each="o:${recent}"><b th:text="|№ ${o.id}|"></b><span class="grow" translate="no" th:text="${o.user.name}"></span><span class="badge" th:text="${o.statusLabel}"></span><b th:text="${@storeView.rubles(o.totalPrice)}"></b></a>
     </section>
     <section class="panel"><h3>Лидеры продаж</h3><p class="empty" th:if="${report.top.empty}">В этом месяце ещё нет завершённых продаж.</p>
         <p class="row" th:each="p : ${report.top}"><span th:text="${p.productName}"></span><b th:text="|${p.quantitySold} шт.|"></b></p>

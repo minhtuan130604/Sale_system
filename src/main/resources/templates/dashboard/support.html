@@ -10,9 +10,9 @@
     <button>Отправить</button>
 </form>
 <p class="panel" th:if="${tickets.empty}">Обращений пока нет.</p>
-<div th:each="ticket : ${tickets}" class="panel"><div class="row wrap"><b th:text="${ticket.username}"></b>
+<div th:each="ticket : ${tickets}" class="panel"><div class="row wrap"><b translate="no" th:text="${ticket.username}"></b>
     <small th:text="${#temporals.format(ticket.requestDate,'dd.MM.yyyy · HH:mm')}"></small><span class="badge" th:text="${ticket.status}"></span></div>
-    <p th:text="${ticket.message}"></p><form th:if="${personal == null and ticket.status != 'Решено'}" method="post" th:action="@{/admin/support/{id}/resolve(id=${ticket.id})}"><button>Отметить решённым</button></form>
+    <p translate="no" th:text="${ticket.message}"></p><form th:if="${personal == null and ticket.status != 'Решено'}" method="post" th:action="@{/admin/support/{id}/resolve(id=${ticket.id})}"><button>Отметить решённым</button></form>
 </div>
 </main>
 <footer th:replace="~{layout :: footer}"></footer>

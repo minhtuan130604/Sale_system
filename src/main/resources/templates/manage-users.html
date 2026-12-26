@@ -7,7 +7,7 @@
 <h1>Пользователи</h1>
 <form class="row" action="/admin/users"><input class="grow" name="keyword" placeholder="Имя или почта" th:value="${param.keyword}"><button>Найти</button></form>
 <div class="panel"><div class="item" th:each="u : ${users}">
-    <div class="grow"><b th:text="${u.name}"></b><p th:text="${u.email}"></p></div>
+    <div class="grow"><b translate="no" th:text="${u.name}"></b><p translate="no" th:text="${u.email}"></p></div>
     <small th:text="${u.role == 'ROLE_ADMIN' ? 'Администратор' : 'Покупатель'}"></small><a th:href="@{/admin/user/{id}/edit(id=${u.id})}">Изменить</a>
     <form data-confirm="Удалить пользователя?" method="post" th:action="@{/admin/user/{id}/delete(id=${u.id})}"><button class="link">Удалить</button></form>
 </div></div>

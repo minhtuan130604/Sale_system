@@ -5,6 +5,13 @@ import java.util.*;
 public final class CatalogCategories {
     private CatalogCategories() {}
     public static final Map<String,String> LABELS;
+    public static final Map<String,String> VI = Map.ofEntries(
+            Map.entry("phones","điện thoại"), Map.entry("laptops","laptop"),
+            Map.entry("tablets","máy tính bảng"), Map.entry("headphones","tai nghe"),
+            Map.entry("watches","đồng hồ thông minh"), Map.entry("speakers","loa"),
+            Map.entry("monitors","màn hình"), Map.entry("gaming","gaming"),
+            Map.entry("cameras","máy ảnh"), Map.entry("keyboards","bàn phím"),
+            Map.entry("mice","chuột"), Map.entry("accessories","phụ kiện"));
     static {
         var labels = new LinkedHashMap<String, String>();
         labels.put("phones", "Смартфоны");

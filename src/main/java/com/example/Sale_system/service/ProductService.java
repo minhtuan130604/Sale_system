@@ -27,12 +27,14 @@ public class ProductService {
             List<Predicate> filters = new ArrayList<>();
             if (f.category() != null && !f.category().isBlank()) filters.add(cb.equal(root.get("category"), f.category()));
             if (f.keyword() != null && !f.keyword().isBlank()) {
-                String term = f.keyword().strip().toLowerCase(Locale.ROOT).replace("!", "!!").replace("%", "!%").replace("_", "!_");
+                String keyword = f.keyword().strip().toLowerCase(Locale.ROOT);
+                String term = keyword.replace("!", "!!").replace("%", "!%").replace("_", "!_");
                 String pattern = "%" + term + "%";
                 Predicate match = cb.or(cb.like(cb.lower(root.get("name")), pattern, '!'),
                         cb.like(cb.lower(root.get("description")), pattern, '!'));
                 var groups = CatalogCategories.LABELS.entrySet().stream()
-                        .filter(e -> e.getValue().toLowerCase(Locale.ROOT).contains(f.keyword().strip().toLowerCase(Locale.ROOT)))
+                        .filter(e -> e.getValue().toLowerCase(Locale.ROOT).contains(keyword)
+                                || CatalogCategories.VI.getOrDefault(e.getKey(),"").contains(keyword))
                         .map(Map.Entry::getKey).toList();
                 filters.add(groups.isEmpty() ? match : cb.or(match, root.get("category").in(groups)));
             }

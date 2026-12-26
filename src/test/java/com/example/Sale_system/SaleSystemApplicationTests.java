@@ -150,6 +150,8 @@ class SaleSystemApplicationTests {
         products.save(monitor);
         var group = new ProductService.Filter("мониторы", null, null, null, "");
         assertTrue(catalog.search(group, 0).getContent().stream().anyMatch(p -> p.getId().equals(monitor.getId())));
+        var viGroup = new ProductService.Filter("Màn hình", null, null, null, "");
+        assertEquals(catalog.search(group, 0).map(Product::getId), catalog.search(viGroup, 0).map(Product::getId));
         var spec = new ProductService.Filter("99% sRGB " + buyer.getUsername(), null, null, null, "");
         assertEquals(1, catalog.search(spec, 0).getTotalElements());
         assertEquals(1, products.categoryCovers().stream().filter(p -> p.getCategory().equals("monitors")).count());

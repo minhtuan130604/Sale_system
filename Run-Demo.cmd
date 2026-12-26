@@ -12,7 +12,7 @@ if not exist "%APP%" (
     if errorlevel 1 goto failed
 )
 echo.
-echo L and P Storefront V2.2 - http://127.0.0.1:8082/
+echo L and P Storefront V2.3 - http://127.0.0.1:8082/
 echo Press Ctrl+C to stop the demo.
 echo.
 java -jar "%APP%" --spring.profiles.active=demo --server.port=8082

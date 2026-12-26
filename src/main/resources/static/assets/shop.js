@@ -23,7 +23,7 @@ if (filterPanel) {
     const {category, minPrice, maxPrice} = filters.elements;
     const validate = () => {
         maxPrice.setCustomValidity(minPrice.valueAsNumber > maxPrice.valueAsNumber
-            ? 'Максимальная цена должна быть не ниже минимальной' : '');
+            ? shopPreferences.text('Максимальная цена должна быть не ниже минимальной') : '');
     };
     filters.oninput = validate;
     filterPanel.onclose = () => {
@@ -46,7 +46,7 @@ for (const link of document.querySelectorAll('nav a')) {
 let noticeTimer;
 function notify(message, cart = false) {
     const toast = document.querySelector('#toast');
-    toast.querySelector('span').textContent = message;
+    toast.querySelector('span').textContent = shopPreferences.text(message);
     toast.querySelector('a').hidden = !cart;
     toast.hidden = false;
     clearTimeout(noticeTimer);

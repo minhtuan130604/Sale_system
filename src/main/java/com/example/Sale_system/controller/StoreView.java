@@ -24,6 +24,16 @@ public class StoreView {
         return selection;
     }
 
+    public Map<String,List<String>> departments(Map<String,Product> tiles) {
+        var groups = new LinkedHashMap<String,List<String>>();
+        groups.put("Мобильная техника", List.of("phones", "tablets", "watches", "cameras"));
+        groups.put("Компьютеры", List.of("laptops", "monitors", "keyboards", "mice"));
+        groups.put("Звук и игры", List.of("headphones", "speakers", "gaming", "accessories"));
+        groups.replaceAll((label, keys) -> keys.stream().filter(tiles::containsKey).toList());
+        groups.values().removeIf(List::isEmpty);
+        return groups;
+    }
+
     @ModelAttribute("categories")
     Map<String,String> categories() {
         return CatalogCategories.LABELS;
