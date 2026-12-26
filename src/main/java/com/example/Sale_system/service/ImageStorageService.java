@@ -2,36 +2,34 @@ package com.example.Sale_system.service;
 
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
+import javax.imageio.ImageIO;
+import java.io.*;
+import java.nio.file.*;
 import java.util.UUID;
 
 @Service
 public class ImageStorageService {
-    private final String uploadDir = System.getProperty("user.dir") + "/uploads/";
-
     public String saveImage(MultipartFile file) {
-        try {
-            // Kiểm tra nếu file rỗng
-            if (file.isEmpty()) {
-                throw new RuntimeException("Файл пустой, загрузка невозможна.");
+        try (var stream = file.getInputStream(); var input = ImageIO.createImageInputStream(stream)) {
+            var readers = ImageIO.getImageReaders(input);
+            if (!readers.hasNext()) throw new IllegalArgumentException();
+            var reader = readers.next();
+            try {
+                reader.setInput(input);
+                String format = reader.getFormatName();
+                if (!("PNG".equalsIgnoreCase(format) || "JPEG".equalsIgnoreCase(format))
+                        || (long) reader.getWidth(0) * reader.getHeight(0) > 16000000)
+                    throw new IllegalArgumentException();
+                var image = reader.read(0);
+                String name = UUID.randomUUID() + (format.equalsIgnoreCase("PNG") ? ".png" : ".jpg");
+                Path dir = Files.createDirectories(Path.of("uploads"));
+                if (!ImageIO.write(image, format, dir.resolve(name).toFile())) throw new IllegalArgumentException();
+                return "/uploads/" + name;
+            } finally {
+                reader.dispose();
             }
-
-            // Tạo tên file duy nhất
-            String fileName = UUID.randomUUID().toString() + "_" + file.getOriginalFilename();
-            Path filePath = Paths.get(uploadDir, fileName);
-
-            // Đảm bảo thư mục tồn tại
-            Files.createDirectories(Paths.get(uploadDir));
-
-            // Lưu file vào thư mục
-            Files.copy(file.getInputStream(), filePath);
-
-            return "/uploads/" + fileName; // Trả về đường dẫn ảnh
         } catch (IOException e) {
-            throw new RuntimeException("Ошибка при сохранении изображения: " + e.getMessage());
+            throw new IllegalArgumentException("Не удалось сохранить изображение", e);
         }
     }
 }

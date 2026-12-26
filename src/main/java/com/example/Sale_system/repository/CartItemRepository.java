@@ -1,20 +1,11 @@
 package com.example.Sale_system.repository;
 
-import com.example.Sale_system.model.Cart;
 import com.example.Sale_system.model.CartItem;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
-
+import org.springframework.data.jpa.repository.*;
 import java.util.List;
-import java.util.Optional;
 
-
-@Repository
 public interface CartItemRepository extends JpaRepository<CartItem, Long> {
-    List<CartItem> findByCartId(Long cartId);
+    @EntityGraph(attributePaths = "product")
+    List<CartItem> findByCart_User_IdOrderById(Long userId);
     void deleteByCartIdAndProductId(Long cartId, Long productId);
-    CartItem findByCartIdAndProductId(Long cartId, Long productId);
-
-
-    void deleteByCartId(Long id);
 }

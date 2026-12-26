@@ -6,6 +6,8 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "support_requests")
 public class SupportRequest {
+    @lombok.Getter @lombok.Setter
+    private Long ownerId;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

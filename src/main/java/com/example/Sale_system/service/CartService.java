@@ -1,192 +1,81 @@
 package com.example.Sale_system.service;
 
-import com.example.Sale_system.model.Cart;
-import com.example.Sale_system.model.CartItem;
-import com.example.Sale_system.model.Product;
-import com.example.Sale_system.model.User;
-import com.example.Sale_system.repository.CartItemRepository;
-import com.example.Sale_system.repository.CartRepository;
-import com.example.Sale_system.repository.ProductRepository;
-import com.example.Sale_system.repository.UserRepository;
-import jakarta.servlet.http.HttpSession;
-import jakarta.transaction.Transactional;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.example.Sale_system.model.*;
+import com.example.Sale_system.repository.*;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-
-
-import java.util.ArrayList;
+import org.springframework.transaction.annotation.Transactional;
+import java.math.BigDecimal;
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 @Transactional
 public class CartService {
+    private final CartRepository carts;
+    private final CartItemRepository items;
+    private final ProductRepository products;
+    private final UserRepository users;
+    private final OrderRepository orders;
 
-    @Autowired
-    private CartRepository cartRepository;
+    public record Summary(List<CartItem> lines, int count, BigDecimal total) {}
 
-    @Autowired
-    private CartItemRepository cartItemRepository;
+    @Transactional(readOnly = true)
+    public Summary summary(Long userId) {
+        List<CartItem> lines = items.findByCart_User_IdOrderById(userId);
+        return new Summary(lines, lines.stream().mapToInt(CartItem::getQuantity).sum(),
+                lines.stream().map(CartItem::getTotalPrice).reduce(BigDecimal.ZERO, BigDecimal::add));
+    }
 
-    @Autowired
-    private ProductRepository productRepository;
+    // One lock per account, including first add when no cart exists yet.
+    private User lock(Long userId) {
+        return users.lockById(userId).orElseThrow();
+    }
 
-    @Autowired
-    private UserRepository userRepository;
-
-    // Thêm sản phẩm vào giỏ hàng
-    @Transactional
-    public void addProductToCart(Long userId, Long productId, HttpSession session) {
-        Product product = productRepository.findById(productId)
-                .orElseThrow(() -> new RuntimeException("❌ Продукт не существует"));
-
-        if (userId == null) {
-            Object cartData = session.getAttribute("cart");
-            List<CartItem> cartItems = (cartData instanceof List) ? (List<CartItem>) cartData : new ArrayList<>();
-
-            CartItem existingItem = cartItems.stream()
-                    .filter(item -> item.getProduct().getId().equals(productId))
-                    .findFirst()
-                    .orElse(null);
-
-            if (existingItem != null) {
-                existingItem.setQuantity(existingItem.getQuantity() + 1);
-            } else {
-                existingItem = new CartItem(null, product, 1);
-                cartItems.add(existingItem);
-            }
-
-            session.setAttribute("cart", cartItems);
+    public Summary change(Long userId, Long productId, String action) {
+        User user = lock(userId);
+        CartItem line = summary(userId).lines().stream()
+                .filter(i -> i.getProduct().getId().equals(productId)).findFirst().orElse(null);
+        if (line == null) {
+            if (!"add".equals(action)) throw new IllegalArgumentException("Товар уже удалён");
+            Product product = products.findById(productId).orElseThrow(() -> new IllegalArgumentException("Товар недоступен"));
+            if (product.getPrice() == null || product.getPrice().signum() < 0)
+                throw new IllegalArgumentException("Цена недоступна");
+            Cart cart = carts.findByUser(user).orElseGet(() -> carts.save(new Cart(user)));
+            items.save(new CartItem(cart, product, 1));
         } else {
-            User user = userRepository.findById(userId)
-                    .orElseThrow(() -> new RuntimeException("❌ Không tìm thấy User!"));
-            Cart cart = cartRepository.findByUser(user).orElse(null);
-
-            if (cart == null) {
-                cart = new Cart(user);
-                cartRepository.save(cart);
-                System.out.println("✅ Новая корзина создана для userId: " + userId);
+            switch (action) {
+                case "add", "increase" -> {
+                    if (line.getQuantity() >= 99) throw new IllegalArgumentException("Не более 99 шт.");
+                    line.setQuantity(line.getQuantity() + 1);
+                }
+                case "decrease" -> line.setQuantity(Math.max(1, line.getQuantity() - 1));
+                case "remove" -> items.delete(line);
+                default -> throw new IllegalArgumentException("Неизвестное действие");
             }
-
-            CartItem existingItem = cartItemRepository.findByCartId(cart.getId()).stream()
-                    .filter(item -> item.getProduct().getId().equals(productId))
-                    .findFirst()
-                    .orElse(null);
-
-            if (existingItem != null) {
-                existingItem.setQuantity(existingItem.getQuantity() + 1);
-                System.out.println("🔄 Обновить количество продукта: " + existingItem.getQuantity());
-            } else {
-                existingItem = new CartItem(cart, product, 1);
-                cartItemRepository.save(existingItem);
-                System.out.println("✅ Новый товар добавлен в корзину!");
-            }
-
-            cartItemRepository.save(existingItem);
-            System.out.println("📦 Проверьте корзину еще раз после добавления товаров.: "
-                    + cartItemRepository.findByCartId(cart.getId()).size() + " продукт");
         }
+        return summary(userId);
     }
 
-
-
-
-
-    // Lấy tất cả sản phẩm trong giỏ hàng của người dùng
-    public List<CartItem> getCartItems(Long userId) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("❌ Không tìm thấy User!"));
-        Cart cart = cartRepository.findByUser(user)
-                .orElseThrow(() -> new RuntimeException("❌ Không tìm thấy giỏ hàng!"));
-
-        if (cart == null) return List.of();
-
-        List<CartItem> items = cartItemRepository.findByCartId(cart.getId());
-
-        items.forEach(item -> System.out.println("📦 DB Cart - Product ID: " + item.getProduct().getId() + " - Quantity: " + item.getQuantity()));
-
-        return items;
-    }
-
-    public int updateCartItemQuantity(Long userId, Long productId, String action) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("❌ Không tìm thấy User!"));
-        Cart cart = cartRepository.findByUser(user)
-                .orElseThrow(() -> new RuntimeException("❌ Không tìm thấy giỏ hàng!"));
-
-        if (cart == null) return 1;
-
-        CartItem item = cartItemRepository.findByCartId(cart.getId()).stream()
-                .filter(i -> i.getProduct().getId().equals(productId))
-                .findFirst()
-                .orElse(null);
-
-        if (item == null) return 1;
-
-        if ("increase".equals(action)) {
-            item.setQuantity(item.getQuantity() + 1);
-        } else if ("decrease".equals(action) && item.getQuantity() > 1) {
-            item.setQuantity(item.getQuantity() - 1);
+    public Order checkout(Long userId, BigDecimal expectedTotal) {
+        User user = lock(userId);
+        Summary cart = summary(userId);
+        if (cart.lines().isEmpty()) throw new IllegalArgumentException("Корзина пуста");
+        if (expectedTotal == null || cart.total().compareTo(expectedTotal) != 0)
+            throw new IllegalArgumentException("Сумма изменилась. Проверьте корзину ещё раз.");
+        Order order = new Order();
+        order.setUser(user);
+        order.setPaymentMethod("При получении");
+        order.setTotalPrice(cart.total());
+        for (CartItem line : cart.lines()) {
+            Product product = line.getProduct();
+            if (line.getQuantity() <= 0 || product.getPrice().signum() < 0)
+                throw new IllegalArgumentException("Проверьте состав корзины");
+            order.getOrderItems().add(new OrderItem(order, product.getId(), product.getName(),
+                    line.getQuantity(), product.getPrice()));
         }
-
-        cartItemRepository.save(item);
-        return item.getQuantity();
-    }
-
-
-    // Xóa sản phẩm khỏi giỏ hàng
-    public void removeFromCart(Long userId, Long productId) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("❌ Không tìm thấy User!"));
-        Cart cart = cartRepository.findByUser(user)
-                .orElseThrow(() -> new RuntimeException("❌ Không tìm thấy giỏ hàng!"));
-
-        if (cart != null) {
-            cartItemRepository.deleteByCartId(cart.getId());
-        }
-    }
-
-
-    public void initializeCartIfNotExists(Long userId) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("❌ Không tìm thấy User!"));
-        Cart cart = cartRepository.findByUser(user)
-                .orElseThrow(() -> new RuntimeException("❌ Không tìm thấy giỏ hàng!"));
-
-        if (cart == null) {
-            cart = new Cart(user);
-            cartRepository.save(cart);
-            System.out.println("✅ Новая корзина создана для userId: " + userId);
-        } else {
-            System.out.println("🛠 Корзина покупок уже существует для userId: " + userId);
-        }
-    }
-
-
-
-    // Tính tổng tiền
-    public double getTotalPrice(Long userId) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("❌ Không tìm thấy User!"));
-        Cart cart = cartRepository.findByUser(user)
-                .orElseThrow(() -> new RuntimeException("❌ Không tìm thấy giỏ hàng!"));
-
-        if (cart == null) {
-            return 0.0;
-        }
-        return cartItemRepository.findByCartId(cart.getId())
-                .stream()
-                .mapToDouble(CartItem::getTotalPrice)
-                .sum();
-    }
-
-    // Xóa toàn bộ giỏ hàng của người dùng
-    public void clearCart(Long userId) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("❌ Không tìm thấy User!"));
-        Cart cart = cartRepository.findByUser(user)
-                .orElseThrow(() -> new RuntimeException("❌ Không tìm thấy giỏ hàng!"));
-        if (cart != null) {
-            cartItemRepository.deleteByCartId(cart.getId());
-        }
+        orders.saveAndFlush(order);
+        items.deleteAll(cart.lines());
+        return order;
     }
 }

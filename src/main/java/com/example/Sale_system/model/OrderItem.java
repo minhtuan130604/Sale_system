@@ -27,13 +27,18 @@ public class OrderItem {
 
     private int quantity;
 
-    private Double price;
+    @Column(precision = 19, scale = 2)
+    private java.math.BigDecimal price;
 
-    public OrderItem(Order order, Long productId, String productName, int quantity, Double price) {
+    public OrderItem(Order order, Long productId, String productName, int quantity, java.math.BigDecimal price) {
         this.order = order;
         this.productId = productId;
         this.productName = productName;
         this.quantity = quantity;
         this.price = price;
+    }
+
+    public java.math.BigDecimal getTotalPrice() {
+        return price.multiply(java.math.BigDecimal.valueOf(quantity));
     }
 }

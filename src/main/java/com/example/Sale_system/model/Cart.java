@@ -36,9 +36,4 @@ public class Cart {
         return (user != null) ? user.getId() : null;
     }
 
-    public double getTotalPrice() {
-        return items.stream()
-                .mapToDouble(CartItem::getTotalPrice)
-                .sum();
-    }
 }

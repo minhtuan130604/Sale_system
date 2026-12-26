@@ -24,16 +24,13 @@ public class CustomerUserDetailsService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        System.out.println("🔍 Đang tìm kiếm user: " + username);
 
         Optional<User> user = userRepository.findByUsername(username);
 
         if (user.isEmpty()) {
-            System.out.println("❌ Không tìm thấy user! Đang trả về lỗi xác thực.");
             throw new UsernameNotFoundException("User không tồn tại trong database");
         }
 
-        System.out.println("✅ User tìm thấy: " + user.get().getUsername());
         return new CustomUserDetails(
                 user.get().getUsername(),
                 user.get().getPassword(),

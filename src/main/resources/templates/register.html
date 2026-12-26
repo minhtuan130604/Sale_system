@@ -1,238 +1,26 @@
-<!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="ru">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Регистрация | Система управления продажами L&P</title>
-  <link rel="stylesheet" href="/css/style.css">
-  <style>
-    :root {
-      --primary-color: #2c3e50;
-      --secondary-color: #34495e;
-      --accent-color: #3498db;
-      --light-color: #ecf0f1;
-      --text-color: #333;
-      --border-color: #ddd;
-      --error-color: #e74c3c;
-    }
-
-    body {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      background-color: #f9f9f9;
-      color: var(--text-color);
-      margin: 0;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      min-height: 100vh;
-    }
-
-    header {
-      background-color: var(--primary-color);
-      color: white;
-      padding: 15px 0;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-    }
-
-    .header-container {
-      max-width: 1200px;
-      margin: 0 auto;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 0 20px;
-    }
-
-    .logo {
-      display: flex;
-      align-items: center;
-      gap: 15px;
-    }
-
-    .logo img {
-      height: 40px;
-    }
-
-    .logo h1 {
-      margin: 0;
-      font-size: 1.3rem;
-      font-weight: 600;
-    }
-
-    .auth-container {
-      max-width: 1200px;
-      margin: 40px auto;
-      padding: 0 20px;
-      flex: 1;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-
-    .auth-card {
-      width: 100%;
-      max-width: 450px;
-      background-color: white;
-      border-radius: 8px;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
-      padding: 40px;
-    }
-
-    .auth-title {
-      color: var(--primary-color);
-      text-align: center;
-      margin-bottom: 30px;
-      font-size: 1.8rem;
-    }
-
-    .form-group {
-      margin-bottom: 20px;
-    }
-
-    .form-group label {
-      display: block;
-      margin-bottom: 8px;
-      font-weight: 500;
-      color: var(--secondary-color);
-    }
-
-    .form-control {
-      width: 100%;
-      padding: 12px 15px;
-      border: 1px solid var(--border-color);
-      border-radius: 6px;
-      font-size: 1rem;
-      transition: border-color 0.3s;
-    }
-
-    .form-control:focus {
-      outline: none;
-      border-color: var(--accent-color);
-      box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
-    }
-
-    .btn {
-      width: 100%;
-      padding: 14px;
-      border-radius: 6px;
-      font-weight: 500;
-      font-size: 1rem;
-      cursor: pointer;
-      transition: all 0.3s;
-      border: none;
-    }
-
-    .btn-primary {
-      background-color: var(--accent-color);
-      color: white;
-    }
-
-    .btn-primary:hover {
-      background-color: #2980b9;
-    }
-
-    .auth-footer {
-      text-align: center;
-      margin-top: 25px;
-      color: var(--secondary-color);
-    }
-
-    .auth-link {
-      color: var(--accent-color);
-      text-decoration: none;
-      font-weight: 500;
-    }
-
-    .auth-link:hover {
-      text-decoration: underline;
-    }
-
-    .error-message {
-      color: var(--error-color);
-      background-color: rgba(231, 76, 60, 0.1);
-      padding: 12px 15px;
-      border-radius: 6px;
-      margin-bottom: 20px;
-      text-align: center;
-      border-left: 4px solid var(--error-color);
-    }
-
-    footer {
-      background-color: var(--primary-color);
-      color: white;
-      text-align: center;
-      padding: 20px 0;
-      margin-top: auto;
-    }
-
-    @media (max-width: 576px) {
-      .auth-card {
-        padding: 30px 20px;
-      }
-
-      .auth-title {
-        font-size: 1.5rem;
-      }
-    }
-  </style>
-</head>
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Новый аккаунт')}"></head>
 <body>
-
-<header>
-  <div class="header-container">
-    <div class="logo">
-      <img src="/images/logo.png" alt="Логотип L&P">
-      <h1>L & P</h1>
+<header th:replace="~{layout :: guest}"></header>
+<main>
+<div class="auth">
+    <div class="intro"><small>L&amp;P &nbsp; / &nbsp; Электроника</small><h1>Техника для<br>вашего ритма.</h1>
+        <img src="/assets/demo/rog.jpg" alt="Ноутбук ASUS ROG">
     </div>
-  </div>
-</header>
-
-<main class="auth-container">
-  <div class="auth-card">
-    <h1 class="auth-title">Создать учетную запись</h1>
-
-    <div th:if="${errorMessage}" class="error-message">
-      <p th:text="${errorMessage}"></p>
-    </div>
-
-    <form th:action="@{/auth/register}" method="post">
-      <div class="form-group">
-        <label for="username">Имя пользователя</label>
-        <input type="text" id="username" name="username" class="form-control" required>
-      </div>
-
-      <div class="form-group">
-        <label for="email">Email</label>
-        <input type="email" id="email" name="email" class="form-control" required>
-      </div>
-
-      <div class="form-group">
-        <label for="phone">Телефон</label>
-        <input type="tel" id="phone" name="phone" class="form-control" required>
-      </div>
-
-      <div class="form-group">
-        <label for="name">ФИО</label>
-        <input type="text" id="name" name="name" class="form-control" required>
-      </div>
-
-      <div class="form-group">
-        <label for="password">Пароль</label>
-        <input type="password" id="password" name="password" class="form-control" required>
-      </div>
-
-      <button type="submit" class="btn btn-primary">Зарегистрироваться</button>
-    </form>
-
-    <div class="auth-footer">
-      <p>Уже есть аккаунт? <a th:href="@{/auth/login}" class="auth-link">Войти в систему</a></p>
-    </div>
-  </div>
+    <section class="panel stack"><h2>Новый аккаунт</h2>
+    <p class="notice" th:if="${errorMessage}" th:text="${errorMessage}"></p>
+    <form class="stack" th:action="@{/auth/register}" method="post">
+    <label>Логин<input required name="username" maxlength="64"></label>
+    <label>Имя<input name="name" required maxlength="100" th:value="${user?.name}"></label>
+    <label>Электронная почта<input type="email" name="email" required maxlength="200" th:value="${user?.email}"></label>
+    <label>Телефон<input name="phone" type="tel" required maxlength="32" th:value="${user?.phone}"></label>
+    <label>Пароль<input required name="password" type="password" minlength="8" maxlength="72" placeholder="Не менее 8 символов" autocomplete="new-password"></label>
+    <button>Зарегистрироваться</button></form>
+    <a href="/auth/login">Уже есть аккаунт? Войти</a>
+    </section>
+</div>
 </main>
-
-<footer>
-  <p>&copy; 2025 Система управления продажами L&P. Все права защищены.</p>
-</footer>
-
+<footer th:replace="~{layout :: footer}"></footer>
 </body>
 </html>

@@ -39,13 +39,8 @@ public class CartItem {
         this.quantity = quantity;
     }
 
-    public String getProductName() {
-        return (product != null) ? product.getName() : "Tên sản phẩm không có";
-    }
 
-
-    // Phương thức tính tổng giá trị của sản phẩm trong giỏ hàng
-    public double getTotalPrice() {
-        return product.getPrice() * quantity;
+    public java.math.BigDecimal getTotalPrice() {
+        return product.getPrice().multiply(java.math.BigDecimal.valueOf(quantity));
     }
 }

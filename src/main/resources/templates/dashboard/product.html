@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Товар')}"></head>
+<body>
+<header th:replace="~{layout :: store}"></header>
+<main>
+<a href="/dashboard/products">← Каталог</a>
+<section class="panel split">
+    <img class="detail" th:if="${product.imageUrl}" th:src="${product.imageUrl}" th:alt="${product.name}">
+    <div><small th:text="${categories.getOrDefault(product.category,product.category)}"></small>
+        <h1 th:text="${product.name}"></h1><p th:text="${product.description}"></p>
+        <h2><span th:replace="~{layout :: money(${product.price})}"></span></h2>
+        <form method="post" th:action="@{/dashboard/cart/add/{id}(id=${product.id})}">
+            <button th:disabled="${product.price == null}"><svg aria-hidden="true"><use href="/assets/icons.svg#bag"/></svg>В корзину</button>
+        </form>
+    </div>
+</section>
+<h2>Отзывы</h2>
+<section class="panel" th:each="r : ${reviews}"><strong th:text="|${r.username} · ${r.rating} / 5|"></strong><p th:text="${r.comment}"></p></section>
+<form class="panel stack" method="post" th:action="@{/dashboard/products/{id}/reviews(id=${product.id})}">
+    <label>Оценка<select name="rating"><option th:each="n : ${#numbers.sequence(5,1,-1)}" th:text="${n}"></option></select></label>
+    <textarea name="comment" required maxlength="1000" placeholder="Расскажите о товаре"></textarea><button>Оставить отзыв</button>
+</form>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

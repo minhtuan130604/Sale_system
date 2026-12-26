@@ -1,48 +1,35 @@
 package com.example.Sale_system.controller;
 
 import com.example.Sale_system.model.SupportRequest;
-import com.example.Sale_system.service.SupportRequestService;
+import com.example.Sale_system.repository.SupportRequestRepository;
+import com.example.Sale_system.security.CustomUserDetails;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import java.time.LocalDateTime;
 
-import java.util.List;
-
-@Controller // Đổi từ @RestController để có thể điều hướng trang HTML
+@Controller
+@RequiredArgsConstructor
 @RequestMapping("/dashboard/support")
 public class SupportRequestController {
+    private final SupportRequestRepository tickets;
 
-    private final SupportRequestService supportRequestService;
-
-    public SupportRequestController(SupportRequestService supportRequestService) {
-        this.supportRequestService = supportRequestService;
-    }
-
-    // Hiển thị trang hỗ trợ khách hàng
     @GetMapping
-    public String showSupportPage(Model model) {
-        List<SupportRequest> supportRequests = supportRequestService.getAllRequests();
-        model.addAttribute("supportRequests", supportRequests);
-        return "dashboard/support"; // Trả về giao diện hỗ trợ khách hàng
+    String show(@AuthenticationPrincipal CustomUserDetails user, Model model) {
+        model.addAttribute("tickets", tickets.findByOwnerIdOrderByIdDesc(user.getId()));
+        model.addAttribute("personal", true);
+        return "dashboard/support";
     }
 
-    // Gửi yêu cầu hỗ trợ
     @PostMapping
-    public String createRequest(@ModelAttribute SupportRequest request) {
-        supportRequestService.createRequest(request);
-        return "redirect:/dashboard/support"; // Chuyển về trang hỗ trợ sau khi gửi yêu cầu
+    String create(@RequestParam String message, @AuthenticationPrincipal CustomUserDetails user) {
+        if (!message.isBlank() && message.length() <= 1000) {
+            var ticket = new SupportRequest(user.getUsername(), message.strip(), "Открыто", LocalDateTime.now());
+            ticket.setOwnerId(user.getId());
+            tickets.save(ticket);
+        }
+        return "redirect:/dashboard/support";
     }
-
-    // Cập nhật trạng thái yêu cầu
-    @PutMapping("/{id}/status")
-    public void updateRequestStatus(@PathVariable Long id, @RequestParam String status) {
-        supportRequestService.updateRequestStatus(id, status);
-    }
-
-    @GetMapping("/history")
-    @ResponseBody
-    public List<SupportRequest> getRequestHistory() {
-        return supportRequestService.getAllRequests();
-    }
-
 }
