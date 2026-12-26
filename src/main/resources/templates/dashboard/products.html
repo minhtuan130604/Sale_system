@@ -16,7 +16,7 @@
 </div>
 <form id="filters" action="/dashboard/products">
     <input type="hidden" name="keyword" th:value="${filter.keyword}">
-    <input type="hidden" name="category" th:value="${filter.category}">
+    <div class="compact-groups"><select th:replace="~{layout :: categories(${filter.category})}"></select></div>
     <div class="row prices" id="prices" th:hidden="${filter.minPrice == null and filter.maxPrice == null}">
         <input aria-label="Минимальная цена" type="number" step=".01" min="0" placeholder="От, ₽" name="minPrice" th:value="${filter.minPrice}">
         <input aria-label="Максимальная цена" type="number" step=".01" min="0" placeholder="До, ₽" name="maxPrice" th:value="${filter.maxPrice}">
@@ -25,7 +25,8 @@
     <div class="chips">
         <button class="chip" type="button" data-category="" th:classappend="${#strings.isEmpty(filter.category)} ? 'active'">Все товары</button>
         <button class="chip" type="button" th:each="c : ${categories}" th:attr="data-category=${c.key}" th:text="${c.value}" th:classappend="${filter.category == c.key} ? 'active'"></button>
-        <a th:if="${!#strings.isEmpty(filter.keyword) or filter.minPrice != null or filter.maxPrice != null}" href="/dashboard/products">Сбросить</a>
+    </div>
+    <div class="reset-filter"><a th:if="${!#strings.isEmpty(filter.keyword) or filter.minPrice != null or filter.maxPrice != null}" href="/dashboard/products">Сбросить</a>
     </div>
 </form>
 <div th:replace="~{layout :: cards(false)}"></div>

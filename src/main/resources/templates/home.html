@@ -17,13 +17,14 @@
 </section>
 <section th:unless="${tiles.empty}">
     <div class="heading row"><h2>Категории</h2><a href="/dashboard/products">Весь каталог <svg aria-hidden="true"><use href="/assets/icons.svg#arrow"/></svg></a></div>
-    <div class="tiles">
+    <div class="tiles" id="groups">
         <a th:each="tile : ${tiles}" th:href="@{/dashboard/products(category=${tile.key})}" th:attr="data-type=${tile.key}">
             <h3 th:text="${categories[tile.key]}"></h3>
-            <img th:if="${tile.value.imageUrl}" th:src="${tile.value.imageUrl}" alt="">
+            <img loading="lazy" th:if="${tile.value.imageUrl}" th:src="${tile.value.imageUrl}" alt="">
             <svg aria-hidden="true"><use href="/assets/icons.svg#arrow"/></svg>
         </a>
     </div>
+    <button hidden id="show-groups" aria-controls="groups" aria-expanded="false" th:if="${tiles.size() > 4}" th:text="|Все категории (${tiles.size()})|"></button>
 </section>
 <section th:unless="${products.empty}">
     <div class="heading row"><h2>В центре внимания</h2></div>

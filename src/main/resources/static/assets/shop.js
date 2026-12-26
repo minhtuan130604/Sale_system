@@ -12,6 +12,19 @@ document.querySelectorAll('[data-category]').forEach(button => {
         filters.requestSubmit();
     });
 });
+document.querySelector('.compact-groups select')?.addEventListener('change', () => filters.requestSubmit());
+const expand = document.querySelector('#show-groups');
+if (expand) {
+    const groups = document.querySelector('#groups');
+    const label = expand.textContent;
+    expand.hidden = false;
+    expand.onclick = () => {
+        const open = groups.classList.toggle('expanded');
+        expand.textContent = open ? 'Свернуть' : label;
+        expand.setAttribute('aria-expanded', String(open));
+        if (!open) groups.scrollIntoView({block:'center'});
+    };
+}
 document.querySelector('[data-submit]')?.addEventListener('change', () => filters.requestSubmit());
 const toggle = document.getElementById('toggle');
 if (toggle) {

@@ -144,6 +144,17 @@ class SaleSystemApplicationTests {
         assertTrue(support.findByOwnerIdOrderByIdDesc(other.getId()).isEmpty());
     }
 
+    @Test void catalogMatchesCategoryLabelAndLiteralSpecs() {
+        var monitor = product("monitors", "155.00");
+        monitor.setDescription("IPS 99% sRGB " + buyer.getUsername());
+        products.save(monitor);
+        var group = new ProductService.Filter("мониторы", null, null, null, "");
+        assertTrue(catalog.search(group, 0).getContent().stream().anyMatch(p -> p.getId().equals(monitor.getId())));
+        var spec = new ProductService.Filter("99% sRGB " + buyer.getUsername(), null, null, null, "");
+        assertEquals(1, catalog.search(spec, 0).getTotalElements());
+        assertEquals(1, products.categoryCovers().stream().filter(p -> p.getCategory().equals("monitors")).count());
+    }
+
     @Test void combinedSearchAndSort() {
         product("tablets", "0.15");
         product("phones", "0.30");

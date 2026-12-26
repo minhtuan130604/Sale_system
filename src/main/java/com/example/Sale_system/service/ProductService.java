@@ -1,5 +1,6 @@
 package com.example.Sale_system.service;
 
+import com.example.Sale_system.model.CatalogCategories;
 import com.example.Sale_system.model.Product;
 import com.example.Sale_system.repository.ProductRepository;
 import jakarta.persistence.criteria.Predicate;
@@ -27,7 +28,13 @@ public class ProductService {
             if (f.category() != null && !f.category().isBlank()) filters.add(cb.equal(root.get("category"), f.category()));
             if (f.keyword() != null && !f.keyword().isBlank()) {
                 String term = f.keyword().strip().toLowerCase(Locale.ROOT).replace("!", "!!").replace("%", "!%").replace("_", "!_");
-                filters.add(cb.like(cb.lower(root.get("name")), "%" + term + "%", '!'));
+                String pattern = "%" + term + "%";
+                Predicate match = cb.or(cb.like(cb.lower(root.get("name")), pattern, '!'),
+                        cb.like(cb.lower(root.get("description")), pattern, '!'));
+                var groups = CatalogCategories.LABELS.entrySet().stream()
+                        .filter(e -> e.getValue().toLowerCase(Locale.ROOT).contains(f.keyword().strip().toLowerCase(Locale.ROOT)))
+                        .map(Map.Entry::getKey).toList();
+                filters.add(groups.isEmpty() ? match : cb.or(match, root.get("category").in(groups)));
             }
             if (f.minPrice() != null) filters.add(cb.ge(root.get("price"), f.minPrice()));
             if (f.maxPrice() != null) filters.add(cb.le(root.get("price"), f.maxPrice()));

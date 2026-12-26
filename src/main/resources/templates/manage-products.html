@@ -6,7 +6,7 @@
 <main>
 <h1>Товары</h1>
 <form id="filters" class="row wrap" action="/admin/products">
-    <input name="keyword" placeholder="Поиск по названию" th:value="${filter.keyword}"><select th:replace="~{layout :: categories(${filter.category})}"></select>
+    <input name="keyword" placeholder="Поиск товаров" th:value="${filter.keyword}"><select th:replace="~{layout :: categories(${filter.category})}"></select>
     <button>Найти</button><a class="btn" href="/admin/product/add">+ Новый товар</a>
 </form>
 <div class="panel"><div th:each="p : ${products}" class="item">

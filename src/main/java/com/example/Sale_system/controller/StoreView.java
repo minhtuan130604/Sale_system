@@ -1,5 +1,6 @@
 package com.example.Sale_system.controller;
 
+import com.example.Sale_system.model.CatalogCategories;
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
@@ -10,13 +11,7 @@ import org.springframework.web.bind.annotation.*;
 public class StoreView {
     @ModelAttribute("categories")
     Map<String,String> categories() {
-        var labels = new LinkedHashMap<String, String>();
-        labels.put("phones", "Смартфоны");
-        labels.put("laptops", "Ноутбуки");
-        labels.put("tablets", "Планшеты");
-        labels.put("headphones", "Наушники");
-        labels.put("accessories", "Аксессуары");
-        return labels;
+        return CatalogCategories.LABELS;
     }
 
     public String rubles(BigDecimal price) {
