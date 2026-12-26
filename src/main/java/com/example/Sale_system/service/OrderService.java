@@ -1,45 +1,81 @@
 package com.example.Sale_system.service;
 
-import com.example.Sale_system.model.Order;
+import com.example.Sale_system.model.*;
+import com.example.Sale_system.repository.OrderItemRepository;
 import com.example.Sale_system.repository.OrderRepository;
+import com.example.Sale_system.repository.UserRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
+
 
 @Service
 public class OrderService {
     private final OrderRepository orderRepository;
+    private final OrderItemRepository orderItemRepository;
+    private UserRepository userRepository;
 
-    public OrderService(OrderRepository orderRepository) {
+
+
+
+    @Autowired
+    public OrderService(OrderRepository orderRepository, OrderItemRepository orderItemRepository) {
         this.orderRepository = orderRepository;
+        this.orderItemRepository = orderItemRepository;
     }
 
     // Lấy tất cả đơn hàng
     public List<Order> getAllOrders() {
-        return orderRepository.findAll();
+        return orderRepository.findAllWithUser();
     }
 
-    // Lấy đơn hàng theo ID
+
+
+    // Phương thức cập nhật đơn hàng
+    public Order updateOrder(Long id, Order updatedOrder) {
+        return orderRepository.findById(id).map(order -> {
+            order.setStatus(updatedOrder.getStatus());
+            order.setDeliveryDate(updatedOrder.getDeliveryDate());
+            order.setCompleted(updatedOrder.isCompleted());
+            return orderRepository.save(order);
+        }).orElseThrow(() -> new RuntimeException("Đơn hàng không tồn tại"));
+    }
+
+
     public Optional<Order> getOrderById(Long id) {
         return orderRepository.findById(id);
     }
 
-    // Lấy danh sách đơn hàng theo người dùng
-    public List<Order> getOrdersByUser(String userId) {
-        return orderRepository.findByUserId(userId);
+
+    public List<Order> getOrdersByUser(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy user!"));
+        return orderRepository.findByUser(user);
     }
 
     // Tạo đơn hàng mới với phương thức thanh toán
     public Order createOrder(Order order, String paymentMethod) {
-        order.setStatus("Chờ xác nhận"); // Trạng thái mặc định
-        order.setOrderDate(java.time.LocalDateTime.now()); // Lưu ngày đặt hàng
-        order.setPaymentMethod(paymentMethod); // Ghi nhận phương thức thanh toán
+        if (order == null || paymentMethod == null || paymentMethod.isEmpty()) {
+            throw new IllegalArgumentException("Thông tin đơn hàng hoặc phương thức thanh toán không hợp lệ!");
+        }
+
+        order.setStatus("Chờ xác nhận");
+        order.setOrderDate(java.time.LocalDateTime.now());
+        order.setPaymentMethod(paymentMethod);
+
         return orderRepository.save(order);
     }
 
     // Xóa đơn hàng
     public void deleteOrder(Long id) {
+        if (!orderRepository.existsById(id)) {
+            throw new RuntimeException("Đơn hàng không tồn tại!");
+        }
         orderRepository.deleteById(id);
     }
 
@@ -50,21 +86,90 @@ public class OrderService {
             Order order = optionalOrder.get();
             order.setStatus(newStatus);
 
-            if ("Đã nhận".equals(newStatus)) {
-                order.setDeliveryDate(java.time.LocalDateTime.now());
-                order.setCompleted(true); // Đánh dấu đơn hàng đã hoàn thành
-            } else if ("Đang giao".equals(newStatus)) {
-                order.setDeliveryDate(java.time.LocalDateTime.now().plusDays(3)); // Dự kiến giao hàng
+            switch (newStatus) {
+                case "Đã nhận":
+                    order.setDeliveryDate(java.time.LocalDateTime.now());
+                    order.setCompleted(true);
+                    break;
+                case "Đang giao":
+                    order.setDeliveryDate(java.time.LocalDateTime.now().plusDays(3));
+                    break;
+                default:
+                    break;
             }
 
             orderRepository.save(order);
+        } else {
+            throw new RuntimeException("Đơn hàng không tồn tại!");
         }
     }
 
+
     // Lấy lịch sử đơn hàng đã mua
-    public List<Order> getOrderHistory(String userId) {
-        return orderRepository.findByUserId(userId).stream()
-                .filter(Order::isCompleted) // Lọc các đơn hàng đã giao thành công
+    public List<Order> getOrderHistory(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy user!"));
+        return orderRepository.findByUser(user).stream()
+                .filter(Order::isCompleted)
                 .collect(Collectors.toList());
     }
+
+
+    public long countAllOrders() {
+        return orderRepository.count();
+    }
+
+    public long countTotalProductsSold() {
+        return orderRepository.findAll().stream()
+                .flatMap(order -> order.getOrderItems().stream())
+                .mapToLong(OrderItem::getQuantity)
+                .sum();
+    }
+
+    public List<ProductSalesDTO> getTopSellingProducts() {
+        return orderRepository.findAll().stream()
+                .flatMap(order -> order.getOrderItems().stream())
+                .collect(Collectors.groupingBy(OrderItem::getProductName, Collectors.summingInt(OrderItem::getQuantity)))
+                .entrySet().stream()
+                .sorted(Map.Entry.<String, Integer>comparingByValue().reversed())
+                .limit(5)
+                .map(entry -> new ProductSalesDTO(entry.getKey(), entry.getValue()))
+                .collect(Collectors.toList());
+    }
+
+
+    // 📌 Thống kê doanh thu theo tháng
+    public double calculateMonthlyRevenue() {
+        return orderRepository.calculateRevenueForCurrentMonth();
+    }
+
+
+    public List<RevenueDTO> getMonthlyRevenue() {
+        List<Object[]> results = orderRepository.findMonthlyRevenue();
+        List<RevenueDTO> revenues = new ArrayList<>();
+        for (Object[] result : results) {
+            Integer year = (Integer) result[0];
+            Integer month = (Integer) result[1];
+            Double revenue = (Double) result[2];
+            String label = year + "-" + String.format("%02d", month);
+            revenues.add(new RevenueDTO(label, revenue));
+        }
+        return revenues;
+    }
+
+    public List<RevenueDTO> getWeeklyRevenue() {
+        List<Object[]> results = orderRepository.findWeeklyRevenue();
+        List<RevenueDTO> revenues = new ArrayList<>();
+        for (Object[] result : results) {
+            Integer year = (Integer) result[0];
+            Integer week = (Integer) result[1];
+            Double revenue = (Double) result[2];
+            String label = year + "-W" + String.format("%02d", week);
+            revenues.add(new RevenueDTO(label, revenue));
+        }
+        return revenues;
+    }
+
 }
+
+

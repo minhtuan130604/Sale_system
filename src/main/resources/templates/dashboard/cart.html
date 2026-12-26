@@ -1,87 +1,304 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
 <head>
-  <title>Giỏ hàng của bạn</title>
-  <link rel="stylesheet" href="/css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Моя корзина | Система управления продажами</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap">
   <style>
+    :root {
+        --primary-color: #2c3e50;
+        --secondary-color: #34495e;
+        --accent-color: #3498db;
+        --danger-color: #e74c3c;
+        --success-color: #27ae60;
+        --light-color: #ecf0f1;
+        --border-color: #ddd;
+    }
+
     body {
-        font-family: Arial, sans-serif;
-        background-color: #f8f9fa;
+        font-family: 'Roboto', sans-serif;
+        background-color: #f5f7fa;
         margin: 0;
         padding: 0;
+        color: #333;
     }
 
     .cart-container {
         max-width: 800px;
-        margin: 50px auto;
+        margin: 40px auto;
         background-color: white;
-        padding: 20px;
-        border-radius: 8px;
-        box-shadow: 0px 2px 10px rgba(0,0,0,0.1);
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.08);
         text-align: center;
+    }
+
+    h2 {
+        color: var(--primary-color);
+        margin-bottom: 20px;
+        font-size: 1.6rem;
+        border-bottom: 2px solid var(--accent-color);
+        padding-bottom: 10px;
+        display: inline-block;
+    }
+
+    .btn-container {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 20px;
+    }
+
+    .btn-container button {
+        padding: 12px 16px;
+        border-radius: 6px;
+        font-size: 1rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s;
+        color: white;
+        border: none;
+    }
+
+    .btn-products {
+        background-color: var(--secondary-color);
+    }
+
+    .btn-products:hover {
+        background-color: #2c3e50;
+        transform: scale(1.05);
+    }
+
+    .btn-home {
+        background-color: var(--accent-color);
+    }
+
+    .btn-home:hover {
+        background-color: #2980b9;
+        transform: scale(1.05);
     }
 
     table {
         width: 100%;
         border-collapse: collapse;
+        margin-bottom: 20px;
+    }
+
+    thead {
+        background-color: var(--primary-color);
+        color: white;
     }
 
     th, td {
-        padding: 10px;
-        border-bottom: 1px solid #ddd;
+        padding: 12px;
+        border-bottom: 1px solid var(--border-color);
+        text-align: center;
     }
 
-    input[type="number"] {
-        width: 50px;
+    .quantity-control {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .quantity-btn {
+        background-color: var(--accent-color);
+        color: white;
+        border: none;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        font-size: 1rem;
+    }
+
+    .quantity-btn:hover {
+        background-color: #2980b9;
+    }
+
+    .remove-btn {
+        background-color: var(--danger-color);
+        color: white;
+        padding: 8px 12px;
+        border-radius: 6px;
+    }
+
+    .remove-btn:hover {
+        background-color: #c0392b;
+    }
+
+    .checkout-btn {
+        background-color: var(--success-color);
+        color: white;
+        padding: 12px 20px;
+        border-radius: 8px;
+        font-size: 1rem;
+    }
+
+    .checkout-btn:hover {
+        background-color: #218c74;
+        transform: scale(1.05);
     }
 
     .cart-total {
-        margin-top: 20px;
-        font-size: 18px;
+        font-size: 1.2rem;
         font-weight: bold;
+        color: var(--primary-color);
+        margin-top: 20px;
     }
 
-    button {
-        padding: 10px 15px;
-        background-color: #007bff;
-        color: white;
-        border: none;
-        border-radius: 5px;
-        cursor: pointer;
-    }
-
-    button:hover {
-        background-color: #0056b3;
-    }
   </style>
+
 </head>
 <body>
 
 <div class="cart-container">
-  <h2>🛒 Giỏ hàng của bạn</h2>
+  <h2>🛒 Моя корзина</h2>
+
+  <div class="btn-container">
+    <button type="button" class="btn-products" onclick="goToProducts()">⬅ К товарам</button>
+    <button type="button" class="btn-home" onclick="goToHome()">🏠 На главную</button>
+  </div>
+
   <table>
+    <thead>
     <tr>
-      <th>Sản phẩm</th>
-      <th>Giá</th>
-      <th>Số lượng</th>
-      <th>Thành tiền</th>
-      <th>Hành động</th>
+      <th>Товары</th>
+      <th>Цена</th>
+      <th>Количество</th>
+      <th>К оплате</th>
+      <th>Действие</th>
     </tr>
+    </thead>
+    <tbody>
     <tr th:each="item : ${cartItems}">
-      <td th:text="${item.name}"></td>
-      <td th:text="${item.price}"></td>
-      <td><input type="number" th:value="${item.quantity}" min="1"></td>
-      <td th:text="${item.price * item.quantity}"></td>
-      <td><button>Xóa</button></td>
+      <td th:text="${item.product.name}"></td>
+      <td th:text="${item.product.price} + ' RUB'"></td>
+      <td>
+        <div class="quantity-control">
+          <button class="quantity-btn decrease-btn"
+                  th:attr="onclick=|updateQuantity(${item.product.id}, 'decrease')|">➖</button>
+          <span id="quantity-${item.product.id}" th:text="${item.quantity}"></span>
+          <button class="quantity-btn increase-btn"
+                  th:attr="onclick=|updateQuantity(${item.product.id}, 'increase')|">➕</button>
+        </div>
+      </td>
+      <td id="total-${item.product.id}" th:text="${item.product.price * item.quantity} + ' RUB'"></td>
+      <td>
+        <button class="remove-btn" th:attr="onclick=|removeFromCart(${item.product.id})|">
+          ❌ Удалить
+        </button>
+      </td>
     </tr>
+    </tbody>
   </table>
 
   <div class="cart-total">
-    Tổng: <span th:text="${totalPrice}"></span> VNĐ
+    Общий: <span th:text="${totalPrice} + ' RUB'"></span>
   </div>
 
-  <button>Thanh toán</button>
+  <div class="checkout-container">
+    <button class="checkout-btn" onclick="confirmCheckout()">
+      🛒 Оформить заказ
+    </button>
+  </div>
 </div>
 
+<script>
+  function goToProducts() {
+      window.location.href = "/dashboard/products";
+  }
+
+  function goToHome() {
+      window.location.href = "/customer-dashboard";
+  }
+
+  function updateQuantity(productId, action) {
+      fetch(`/dashboard/cart/update/${productId}?action=${action}`, {
+          method: 'POST',
+          credentials: 'include',
+          headers: {
+              'Content-Type': 'application/json'
+          }
+      })
+      .then(response => response.json())
+      .then(data => {
+          console.log("📌 API Response:", data);
+          if (data.success) {
+              const quantityElement = document.getElementById(`quantity-${productId}`);
+              if (quantityElement) {
+                  quantityElement.textContent = data.newQuantity;
+              }
+
+              if (data.price !== undefined) {
+                  const totalElement = document.getElementById(`total-${productId}`);
+                  if (totalElement) {
+                      const total = data.newQuantity * data.price;
+                      totalElement.textContent = total + ' RUB';
+                  }
+              }
+          } else {
+              console.error("❌ Ошибка обновления количества:", data.message);
+          }
+      })
+      .catch(error => console.error("❌ Lỗi kết nối с сервером:", error));
+  }
+
+  function removeFromCart(productId) {
+      if (confirm("Вы уверены, что хотите удалить этот товар из корзины?")) {
+          fetch(`/dashboard/cart/remove/${productId}`, {
+              method: 'POST'
+          })
+          .then(response => {
+              if (response.redirected) {
+                  window.location.href = response.url;
+                  return;
+              }
+              return response.text();
+          })
+          .then(data => {
+              window.location.reload();
+          })
+          .catch(error => console.error("❌ Ошибка соединения с сервером:", error));
+      }
+  }
+
+
+function confirmCheckout() {
+    if (confirm("Bạn có chắc muốn thanh toán?")) {
+        let userId = getUserId();
+        console.log("User ID:", userId);
+
+        if (!userId || isNaN(userId)) { // Ensure userId is valid
+            alert("❌ Không tìm thấy User ID!");
+            return;
+        }
+
+        fetch(`/dashboard/orders/checkout?userId=${userId}`, { // Use raw value (Thymeleaf ensures correct rendering)
+            method: 'POST',
+            credentials: 'include'
+        })
+        .then(response => response.json())
+        .then(data => {
+            console.log("📌 Phản hồi từ server:", data);
+
+            if (data.success) {
+                alert("✅ Đơn hàng đã được xác nhận!");
+                window.location.href = "/dashboard/orders";
+            } else {
+                alert("❌ Lỗi: " + (data.message || "Lỗi không xác định"));
+            }
+        })
+        .catch(error => console.error("❌ Lỗi khi thanh toán:", error));
+    }
+}
+
+
+
+    var myUserID = [[${myUserID}]]; // Thymeleaf injects the value before rendering
+    function getUserId() {
+        return myUserID; // Use the Thymeleaf variable directly
+    }
+
+</script>
 </body>
 </html>

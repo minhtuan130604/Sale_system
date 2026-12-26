@@ -2,47 +2,63 @@ package com.example.Sale_system.model;
 
 import jakarta.persistence.*;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
+
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Setter
 @Getter
+@NoArgsConstructor
 @Entity
-@Table(name = "orders") // Đặt tên bảng trong cơ sở dữ liệu
+@Table(name = "orders")
 public class Order {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
-    private String userId; // ID của người dùng đặt hàng
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
 
     @Column(nullable = false)
-    private String status; // Trạng thái đơn hàng (Chờ xác nhận, Đang giao, Đã nhận)
+    private String status = "Chờ xác nhận";
 
     @Column(nullable = false)
-    private LocalDateTime orderDate; // Ngày đặt hàng
+    private LocalDateTime orderDate = LocalDateTime.now();
 
-    private LocalDateTime deliveryDate; // Ngày giao hàng dự kiến
+    private LocalDateTime deliveryDate;
 
-    private boolean completed; // Đã hoàn thành hay chưa
+    private boolean completed;
 
     @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    @JoinColumn(name = "order_id") // Liên kết với bảng CartItem
+    @JoinColumn(name = "order_id") // để CartItem có cột order_id
     private List<CartItem> cartItems;
 
-    private Double totalPrice; // Tổng tiền cần thanh toán
-    private String paymentMethod; // Phương thức thanh toán (Ví điện tử, Thẻ, COD)
+    private Double totalPrice;
 
-    // Constructor mặc định
-    public Order() {}
+    private String paymentMethod;
 
-    // Constructor đầy đủ
-    public Order(String userId, String status, LocalDateTime orderDate, LocalDateTime deliveryDate,
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private List<OrderItem> orderItems; //= new ArrayList<>();
+
+
+
+    public Order(User user, List<CartItem> cartItems) {
+        this.user = user;
+        this.cartItems = cartItems;
+        this.orderDate = LocalDateTime.now();
+        this.status = "Chờ xác nhận";
+        this.completed = false;
+    }
+
+
+    public Order(User user, String status, LocalDateTime orderDate, LocalDateTime deliveryDate,
                  boolean completed, List<CartItem> cartItems, Double totalPrice, String paymentMethod) {
-        this.userId = userId;
+        this.user = user;
         this.status = status;
         this.orderDate = orderDate;
         this.deliveryDate = deliveryDate;

@@ -13,12 +13,12 @@ import java.util.Collections;
 import java.util.Optional;
 
 @Service
-public class CustomUserDetailsService implements UserDetailsService {
+public class CustomerUserDetailsService implements UserDetailsService {
 
     private final UserRepository userRepository;
 
     @Autowired
-    public CustomUserDetailsService(UserRepository userRepository) {
+    public CustomerUserDetailsService(UserRepository userRepository) {
         this.userRepository = userRepository;
     }
 
@@ -34,10 +34,13 @@ public class CustomUserDetailsService implements UserDetailsService {
         }
 
         System.out.println("✅ User tìm thấy: " + user.get().getUsername());
-        return new org.springframework.security.core.userdetails.User(
-                user.get().getUsername(), user.get().getPassword(),
-                Collections.singleton(new SimpleGrantedAuthority(user.get().getRole()))
+        return new CustomUserDetails(
+                user.get().getUsername(),
+                user.get().getPassword(),
+                Collections.singleton(new SimpleGrantedAuthority(user.get().getRole())),
+                user.get().getId() // 🛠 Thêm userId vào
         );
     }
+
 
 }

@@ -11,9 +11,10 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Optional;
 
-@Controller // Chuyển từ @RestController sang @Controller để hiển thị giao diện HTML
+@Controller
 @RequestMapping("/dashboard/products")
 public class ProductController {
+
     private final ProductService productService;
     private final ReviewService reviewService;
 
@@ -26,7 +27,7 @@ public class ProductController {
     public String showProductPage(Model model) {
         List<Product> products = productService.getAllProducts();
         model.addAttribute("products", products);
-        return "dashboard/products"; // Đảm bảo trả về đúng giao diện danh sách sản phẩm
+        return "dashboard/products";
     }
 
 
@@ -35,41 +36,52 @@ public class ProductController {
         return productService.getProductById(id);
     }
 
+
     @PostMapping
     public Product createProduct(@RequestBody Product product) {
         return productService.createProduct(product);
     }
 
+    // Cập nhật thông tin sản phẩm
     @PutMapping("/{id}")
     public Product updateProduct(@PathVariable Long id, @RequestBody Product updatedProduct) {
         return productService.updateProduct(id, updatedProduct);
     }
+
 
     @DeleteMapping("/{id}")
     public void deleteProduct(@PathVariable Long id) {
         productService.deleteProduct(id);
     }
 
-    // Lấy danh sách đánh giá của sản phẩm
+
     @GetMapping("/{id}/reviews")
     public List<Review> getProductReviews(@PathVariable Long id) {
         return reviewService.getReviewsByProductId(id);
     }
 
-    // Gửi đánh giá mới
+
     @PostMapping("/{id}/reviews")
     public Review createReview(@PathVariable Long id, @RequestBody Review review) {
         return reviewService.createReview(id, review);
     }
 
+
     @GetMapping("/filter")
-    @ResponseBody // Trả về JSON thay vì HTML
+    @ResponseBody
     public List<Product> filterProducts(
+            @RequestParam(required = false) String keyword,
             @RequestParam(required = false) String category,
             @RequestParam(required = false) Double minPrice,
             @RequestParam(required = false) Double maxPrice,
             @RequestParam(required = false) String sort) {
 
-        return productService.getFilteredProducts(category, minPrice, maxPrice, sort);
+        if (keyword != null && !keyword.isEmpty()) {
+            // Tìm kiếm sản phẩm theo từ khóa và danh mục (nếu có)
+            return productService.searchByCategoryAndKeyword(category, keyword);
+        } else {
+            // Lọc sản phẩm theo các tiêu chí
+            return productService.getFilteredProducts(category, minPrice, maxPrice, sort, keyword);
+        }
     }
 }

@@ -29,5 +29,8 @@ public class Product {
 
     @Column(nullable = false)
     private String category; // Thêm thuộc tính category để lọc theo danh mục
-
+    public String getImageUrl() { return imageUrl; }
+    public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
 }
+
+

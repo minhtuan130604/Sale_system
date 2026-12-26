@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Добавить товар</title>
+  <style>
+    body {
+        font-family: 'Inter', sans-serif;
+        background-color: #f5f7fa;
+        color: #333;
+        padding: 20px;
+    }
+
+    h1 {
+        color: #007bff;
+        font-size: 24px;
+        margin-bottom: 20px;
+    }
+
+    .form-container {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.1);
+        max-width: 600px;
+        margin: auto;
+    }
+
+    label {
+        display: block;
+        margin-top: 10px;
+        font-weight: bold;
+    }
+
+    input, select, textarea {
+        width: 100%;
+        padding: 10px;
+        margin-top: 5px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+    }
+
+    button {
+        margin-top: 15px;
+        padding: 10px;
+        background-color: #007bff;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        font-size: 16px;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background-color: #0056b3;
+    }
+
+    .form-actions {
+        margin-top: 20px;
+        text-align: center;
+    }
+
+    .form-actions a {
+        text-decoration: none;
+        color: #007bff;
+        font-weight: bold;
+    }
+
+    .form-actions a:hover {
+        text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Добавить новый товар</h1>
+
+<div class="form-container">
+  <form action="/admin/product/add" method="POST" enctype="multipart/form-data">
+    <label for="name">Название товара:</label>
+    <input type="text" name="name" id="name" placeholder="Введите название товара..." required>
+
+    <label for="category">Категория:</label>
+    <select name="category" id="category" required>
+      <option value="phones">📱 Смартфоны</option>
+      <option value="laptops">💻 Ноутбуки</option>
+      <option value="tablets">📟 Планшеты</option>
+      <option value="headphones">🎧 Наушники</option>
+      <option value="accessories">🔌 Аксессуары</option>
+    </select>
+
+
+    <label for="price">Цена:</label>
+    <input type="number" name="price" id="price" placeholder="Введите цену товара..." required>
+
+    <label for="description">Описание товара:</label>
+    <textarea name="description" id="description" rows="4" placeholder="Введите описание товара..." th:text="${product.description}"></textarea>
+
+    <label for="image">Изображение товара:</label>
+    <input type="file" name="imageFile" id="image">
+
+    <button type="submit">➕ Добавить товар</button>
+  </form>
+
+
+  <div class="form-actions">
+    <a href="/admin/products">Вернуться к списку товаров</a>
+  </div>
+</div>
+
+</body>
+</html>

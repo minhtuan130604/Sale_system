@@ -1,51 +1,219 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-  <title>Hỗ trợ khách hàng</title>
-  <link rel="stylesheet" href="/css/style.css">
+  <title>Поддержка клиентов</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary-color: #4361ee;
+      --secondary-color: #3f37c9;
+      --accent-color: #4cc9f0;
+      --success-color: #4ad66d;
+      --warning-color: #f8961e;
+      --danger-color: #f94144;
+      --light-gray: #f8f9fa;
+      --dark-gray: #343a40;
+      --text-color: #2b2d42;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Roboto', sans-serif;
+    }
+
+    body {
+      background-color: #f5f7fa;
+      color: var(--text-color);
+      line-height: 1.6;
+      padding: 20px;
+    }
+
+    .support-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 30px;
+      background-color: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    h2 {
+      color: var(--primary-color);
+      margin-bottom: 25px;
+      font-size: 28px;
+      font-weight: 700;
+      text-align: center;
+      padding-bottom: 15px;
+      border-bottom: 2px solid var(--light-gray);
+    }
+
+    h3 {
+      color: var(--secondary-color);
+      margin: 25px 0 15px;
+      font-size: 22px;
+      font-weight: 600;
+    }
+
+    form {
+      background-color: var(--light-gray);
+      padding: 25px;
+      border-radius: 10px;
+      margin-bottom: 30px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 15px;
+      font-weight: 500;
+      color: var(--dark-gray);
+    }
+
+    input[type="text"],
+    textarea {
+      width: 100%;
+      padding: 12px 15px;
+      margin-top: 8px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 16px;
+      transition: all 0.3s ease;
+    }
+
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    input:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 2px rgba(67, 97, 238, 0.2);
+    }
+
+    button[type="submit"] {
+      background-color: var(--primary-color);
+      color: white;
+      border: none;
+      padding: 12px 25px;
+      font-size: 16px;
+      font-weight: 500;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    button[type="submit"]:hover {
+      background-color: var(--secondary-color);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    #success-message {
+      background-color: #e6f7ee;
+      color: var(--success-color);
+      padding: 15px;
+      border-radius: 6px;
+      margin-bottom: 25px;
+      font-weight: 600;
+      text-align: center;
+      display: none;
+      border: 1px solid #c3e6cb;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    th, td {
+      padding: 12px 15px;
+      text-align: left;
+      border-bottom: 1px solid #e9ecef;
+    }
+
+    th {
+      background-color: var(--primary-color);
+      color: white;
+      font-weight: 500;
+    }
+
+    tr:nth-child(even) {
+      background-color: var(--light-gray);
+    }
+
+    tr:hover {
+      background-color: #e9f7fe;
+    }
+
+    .status-pending {
+      color: var(--warning-color);
+      font-weight: 500;
+    }
+
+    .status-resolved {
+      color: var(--success-color);
+      font-weight: 500;
+    }
+
+    @media (max-width: 768px) {
+      .support-container {
+        padding: 20px;
+      }
+
+      table {
+        display: block;
+        overflow-x: auto;
+      }
+    }
+  </style>
 </head>
 <body>
 
 <div class="support-container">
-  <h2>📢 Hệ thống hỗ trợ khách hàng</h2>
+  <h2>📢 Служба поддержки клиентов</h2>
 
-  <!-- Biểu mẫu gửi yêu cầu hỗ trợ -->
-  <h3>📝 Gửi yêu cầu hỗ trợ</h3>
+  <!-- Форма отправки запроса в поддержку -->
+  <h3>📝 Отправить запрос в поддержку</h3>
   <form method="post" action="/dashboard/support" th:onsubmit="return submitForm(event)">
-    <label>Tên bạn: <input type="text" name="username" required></label>
-    <label>Nội dung yêu cầu: <textarea name="message" required></textarea></label>
-    <button type="submit">Gửi yêu cầu</button>
+    <label>Ваше имя: <input type="text" name="username" required placeholder="Введите ваше имя"></label>
+    <label>Текст запроса: <textarea name="message" required placeholder="Опишите вашу проблему"></textarea></label>
+    <button type="submit">Отправить запрос</button>
   </form>
 
-  <!-- Thông báo thành công -->
-  <div id="success-message" style="display: none; color: green; font-weight: bold;">
-    ✅ Yêu cầu đã được gửi thành công!
+  <!-- Сообщение об успехе -->
+  <div id="success-message">
+    ✅ Ваш запрос успешно отправлен!
   </div>
 
-  <!-- Danh sách yêu cầu hỗ trợ -->
-  <h3>📌 Lịch sử yêu cầu hỗ trợ</h3>
+  <!-- История запросов в поддержку -->
+  <h3>📌 История запросов в поддержку</h3>
   <table id="history-table">
     <tr>
       <th>ID</th>
-      <th>Tên người gửi</th>
-      <th>Nội dung</th>
-      <th>Trạng thái</th>
-      <th>Ngày gửi</th>
+      <th>Имя</th>
+      <th>Сообщение</th>
+      <th>Статус</th>
+      <th>Дата</th>
     </tr>
     <tr th:each="request : ${supportRequests}">
       <td th:text="${request.id}"></td>
       <td th:text="${request.username}"></td>
       <td th:text="${request.message}"></td>
-      <td th:text="${request.status}"></td>
+      <td th:text="${request.status}"
+          th:classappend="${request.status == 'PENDING'} ? 'status-pending' : 'status-resolved'"></td>
       <td th:text="${request.requestDate}"></td>
     </tr>
   </table>
-
 </div>
 
 <script>
   function submitForm(event) {
-      event.preventDefault(); // Ngăn điều hướng trang
+      event.preventDefault(); // Предотвращаем перезагрузку страницы
       let form = event.target;
 
       fetch(form.action, {
@@ -53,10 +221,17 @@
           body: new FormData(form)
       }).then(response => {
           if (response.ok) {
-              document.getElementById("success-message").style.display = "block"; // Hiển thị thông báo
-              form.reset(); // Xóa nội dung biểu mẫu
+              // Показываем сообщение об успехе
+              let successMsg = document.getElementById("success-message");
+              successMsg.style.display = "block";
+              form.reset(); // Очищаем форму
 
-              // Tự động cập nhật danh sách yêu cầu hỗ trợ mà không tải lại trang
+              // Скрываем сообщение через 5 секунд
+              setTimeout(() => {
+                  successMsg.style.display = "none";
+              }, 5000);
+
+              // Обновляем историю запросов без перезагрузки страницы
               fetch("/dashboard/support/history")
                   .then(res => res.json())
                   .then(data => updateHistory(data));
@@ -68,16 +243,27 @@
 
   function updateHistory(requests) {
       let table = document.getElementById("history-table");
-      table.innerHTML = "<tr><th>ID</th><th>Tên người gửi</th><th>Nội dung</th><th>Trạng thái</th><th>Ngày gửi</th></tr>";
+      table.innerHTML = `
+        <tr>
+          <th>ID</th>
+          <th>Имя</th>
+          <th>Сообщение</th>
+          <th>Статус</th>
+          <th>Дата</th>
+        </tr>
+      `;
 
       requests.forEach(request => {
-          let row = `<tr>
+          let statusClass = request.status === 'PENDING' ? 'status-pending' : 'status-resolved';
+          let row = `
+            <tr>
               <td>${request.id}</td>
               <td>${request.username}</td>
               <td>${request.message}</td>
-              <td>${request.status}</td>
+              <td class="${statusClass}">${request.status}</td>
               <td>${request.requestDate}</td>
-          </tr>`;
+            </tr>
+          `;
           table.innerHTML += row;
       });
   }

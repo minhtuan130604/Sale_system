@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Аналитика продаж</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #f5f7fa;
+      color: #333;
+    }
+    .container {
+      max-width: 800px;
+      margin: 30px auto;
+      padding: 30px;
+      background-color: white;
+      border-radius: 10px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    }
+    h1 {
+      color: #2c3e50;
+      margin-bottom: 30px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    h2 {
+      color: #2c3e50;
+      margin: 25px 0 15px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #eee;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .stat-card {
+      background-color: #f8f9fa;
+      border-radius: 8px;
+      padding: 18px;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+      transition: transform 0.3s ease;
+    }
+    .stat-card:hover {
+      transform: translateY(-3px);
+    }
+    .stat-icon {
+      font-size: 24px;
+      width: 50px;
+      height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background-color: #e3f2fd;
+      color: #3498db;
+    }
+    .stat-content {
+      flex-grow: 1;
+    }
+    .stat-title {
+      font-weight: 600;
+      color: #555;
+      margin-bottom: 5px;
+      font-size: 15px;
+    }
+    .stat-value {
+      font-size: 22px;
+      font-weight: 700;
+      color: #2c3e50;
+    }
+    .product-list {
+      list-style-type: none;
+      padding: 0;
+      margin: 0;
+    }
+    .product-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 15px;
+      border-bottom: 1px solid #eee;
+      transition: background-color 0.2s;
+    }
+    .product-item:hover {
+      background-color: #f8f9fa;
+    }
+    .product-name {
+      font-weight: 500;
+    }
+    .product-quantity {
+      background-color: #e3f2fd;
+      color: #3498db;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .back-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 30px;
+      padding: 12px 20px;
+      background-color: #3498db;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      text-decoration: none;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+    .back-button:hover {
+      background-color: #2980b9;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+    .ruble-sign {
+      font-weight: 600;
+      color: #27ae60;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1><i class="fas fa-chart-line"></i> Аналитика продаж</h1>
+
+  <div class="stat-card">
+    <div class="stat-icon"><i class="fas fa-calendar-alt"></i></div>
+    <div class="stat-content">
+      <div class="stat-title">Доход за текущий месяц</div>
+      <div class="stat-value"><span th:text="${monthlyRevenue}">0</span> <span class="ruble-sign">₽</span></div>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon"><i class="fas fa-shopping-bag"></i></div>
+    <div class="stat-content">
+      <div class="stat-title">Всего заказов</div>
+      <div class="stat-value" th:text="${totalOrders}">0</div>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon"><i class="fas fa-box-open"></i></div>
+    <div class="stat-content">
+      <div class="stat-title">Товаров продано</div>
+      <div class="stat-value" th:text="${totalProductsSold}">0</div>
+    </div>
+  </div>
+
+  <h2><i class="fas fa-fire"></i> Топ-5 популярных товаров</h2>
+  <ul class="product-list">
+    <li class="product-item" th:each="prod : ${topProducts}">
+      <span class="product-name" th:text="${prod.productName}">Название товара</span>
+      <span class="product-quantity" th:text="'×' + ${prod.quantitySold}">×0</span>
+    </li>
+  </ul>
+
+  <a href="/admin/dashboard" class="back-button"><i class="fas fa-arrow-left"></i> Назад в панель администратора</a>
+</div>
+</body>
+</html>
