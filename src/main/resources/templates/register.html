@@ -1,88 +1,24 @@
-<!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head>
-  <title>Đăng ký tài khoản</title>
-  <link rel="stylesheet" href="/css/style.css">
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      text-align: center;
-    }
-
-    form {
-      width: 300px;
-      margin: 0 auto;
-      padding: 20px;
-      border: 1px solid #ccc;
-      border-radius: 8px;
-      background-color: #f9f9f9;
-    }
-
-    label {
-      display: block;
-      margin-top: 10px;
-      font-weight: bold;
-    }
-
-    input {
-      width: 100%;
-      padding: 8px;
-      margin-top: 5px;
-      border: 1px solid #ccc;
-      border-radius: 4px;
-    }
-
-    button {
-      margin-top: 15px;
-      width: 100%;
-      padding: 10px;
-      background-color: #007bff;
-      color: white;
-      border: none;
-      border-radius: 4px;
-      cursor: pointer;
-    }
-
-    button:hover {
-      background-color: #0056b3;
-    }
-
-    .error {
-      color: red;
-      margin-top: 10px;
-    }
-  </style>
-</head>
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Новый аккаунт')}"></head>
 <body>
-
-<h1>Đăng ký tài khoản mới</h1>
-<form th:action="@{/auth/register}" method="post">
-  <label>Username:</label>
-  <input type="text" name="username" required>
-
-  <label>Email:</label>
-  <input type="email" name="email" required>
-
-  <label>Số điện thoại:</label>
-  <input type="text" name="phone" required>
-
-  <label>Họ và tên:</label>
-  <input type="text" name="name" required>
-
-  <label>Công ty (nếu có):</label>
-  <input type="text" name="company">
-
-  <label>Password:</label>
-  <input type="password" name="password" required>
-
-  <button type="submit">Đăng ký</button>
-</form>
-
-<p>Đã có tài khoản? <a th:href="@{/auth/login}">Đăng nhập tại đây</a></p>
-
-<div th:if="${errorMessage}" class="error">
-  <p th:text="${errorMessage}"></p>
+<header th:replace="~{layout :: guest}"></header>
+<main>
+<div class="auth">
+    <div class="intro"><small>L&amp;P &nbsp; / &nbsp; Электроника</small></div>
+    <section class="panel stack"><h2>Новый аккаунт</h2>
+    <p class="notice" th:if="${errorMessage}" th:text="${errorMessage}"></p>
+    <form class="stack" th:action="@{/auth/register}" method="post">
+    <label>Логин<input required name="username" maxlength="64"></label>
+    <label>Имя<input name="name" required maxlength="100" th:value="${user?.name}"></label>
+    <label>Электронная почта<input type="email" name="email" required maxlength="200" th:value="${user?.email}"></label>
+    <label>Телефон<input name="phone" type="tel" required maxlength="32" th:value="${user?.phone}"></label>
+    <label>Пароль<input required name="password" type="password" minlength="8" maxlength="72" placeholder="Не менее 8 символов" autocomplete="new-password"></label>
+    <button>Зарегистрироваться</button></form>
+    <a href="/auth/login">Уже есть аккаунт? Войти</a>
+    </section>
 </div>
-
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
 </body>
 </html>

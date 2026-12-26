@@ -31,3 +31,12 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Local data and credentials
+/logs/
+/uploads/
+/all_code.txt
+.env
+.env.*
+!.env.example
+**/application-local.properties

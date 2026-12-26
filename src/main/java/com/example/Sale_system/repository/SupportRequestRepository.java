@@ -6,4 +6,5 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface SupportRequestRepository extends JpaRepository<SupportRequest, Long> {
+    java.util.List<SupportRequest> findByOwnerIdOrderByIdDesc(Long ownerId);
 }

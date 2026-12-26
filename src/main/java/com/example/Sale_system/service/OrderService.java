@@ -1,70 +1,41 @@
 package com.example.Sale_system.service;
 
-import com.example.Sale_system.model.Order;
+import com.example.Sale_system.model.*;
 import com.example.Sale_system.repository.OrderRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import java.util.List;
-import java.util.Optional;
+import org.springframework.transaction.annotation.Transactional;
+import java.math.BigDecimal;
+import java.time.*;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
+@RequiredArgsConstructor
 public class OrderService {
-    private final OrderRepository orderRepository;
+    private final OrderRepository orders;
 
-    public OrderService(OrderRepository orderRepository) {
-        this.orderRepository = orderRepository;
+    @Transactional
+    public void updateOrderStatus(Long id, OrderStatus next) {
+        Order order = orders.lockById(id).orElseThrow();
+        if (!order.getTransitions().contains(next)) throw new IllegalArgumentException("Статус изменился");
+        order.setStatus(next.name());
+        order.setCompleted(next == OrderStatus.Completed);
+        if (order.isCompleted()) order.setDeliveryDate(LocalDateTime.now());
     }
 
-    // Lấy tất cả đơn hàng
-    public List<Order> getAllOrders() {
-        return orderRepository.findAll();
-    }
+    public record Report(BigDecimal revenue, int count, long units, List<ProductSalesDTO> top) {}
 
-    // Lấy đơn hàng theo ID
-    public Optional<Order> getOrderById(Long id) {
-        return orderRepository.findById(id);
-    }
-
-    // Lấy danh sách đơn hàng theo người dùng
-    public List<Order> getOrdersByUser(String userId) {
-        return orderRepository.findByUserId(userId);
-    }
-
-    // Tạo đơn hàng mới với phương thức thanh toán
-    public Order createOrder(Order order, String paymentMethod) {
-        order.setStatus("Chờ xác nhận"); // Trạng thái mặc định
-        order.setOrderDate(java.time.LocalDateTime.now()); // Lưu ngày đặt hàng
-        order.setPaymentMethod(paymentMethod); // Ghi nhận phương thức thanh toán
-        return orderRepository.save(order);
-    }
-
-    // Xóa đơn hàng
-    public void deleteOrder(Long id) {
-        orderRepository.deleteById(id);
-    }
-
-    // Cập nhật trạng thái đơn hàng
-    public void updateOrderStatus(Long id, String newStatus) {
-        Optional<Order> optionalOrder = orderRepository.findById(id);
-        if (optionalOrder.isPresent()) {
-            Order order = optionalOrder.get();
-            order.setStatus(newStatus);
-
-            if ("Đã nhận".equals(newStatus)) {
-                order.setDeliveryDate(java.time.LocalDateTime.now());
-                order.setCompleted(true); // Đánh dấu đơn hàng đã hoàn thành
-            } else if ("Đang giao".equals(newStatus)) {
-                order.setDeliveryDate(java.time.LocalDateTime.now().plusDays(3)); // Dự kiến giao hàng
-            }
-
-            orderRepository.save(order);
-        }
-    }
-
-    // Lấy lịch sử đơn hàng đã mua
-    public List<Order> getOrderHistory(String userId) {
-        return orderRepository.findByUserId(userId).stream()
-                .filter(Order::isCompleted) // Lọc các đơn hàng đã giao thành công
-                .collect(Collectors.toList());
+    public Report report(YearMonth month) {
+        LocalDateTime start = month.atDay(1).atStartOfDay();
+        List<Order> sales = orders.completedSales(start, start.plusMonths(1));
+        BigDecimal revenue = sales.stream().map(Order::getTotalPrice).filter(Objects::nonNull)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        var byProduct = sales.stream().flatMap(o -> o.getOrderItems().stream())
+                .collect(Collectors.groupingBy(OrderItem::getProductName, Collectors.summingInt(OrderItem::getQuantity)));
+        long units = byProduct.values().stream().mapToLong(Integer::longValue).sum();
+        var top = byProduct.entrySet().stream().sorted(Map.Entry.<String, Integer>comparingByValue().reversed())
+                .limit(5).map(e -> new ProductSalesDTO(e.getKey(), e.getValue())).toList();
+        return new Report(revenue, sales.size(), units, top);
     }
 }

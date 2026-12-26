@@ -6,17 +6,25 @@ import lombok.Setter;
 
 @Setter
 @Getter
-@Entity // Đảm bảo Hibernate nhận diện đây là một thực thể
+@Entity
 @Table(name = "cart_items")
 public class CartItem {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY) // Tạo ID tự động
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL) // Liên kết với sản phẩm
-    @JoinColumn(name = "product_id") // Định rõ khóa ngoại
-    private Product product;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "cart_id", nullable = false)
+    private Cart cart;  // Liên kết với Cart
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "product_id", nullable = false)
+    private Product product;  // Liên kết với Product
+
+    @ManyToOne // ✅ Liên kết với Order
+    @JoinColumn(name = "order_id") // ✅ Khớp với cột trong database
+    private Order order;
 
     @Column(nullable = false)
     private int quantity;
@@ -24,14 +32,15 @@ public class CartItem {
     // Constructor mặc định
     public CartItem() {}
 
-    // Constructor đầy đủ
-    public CartItem(Product product, int quantity) {
+    // Constructor với Cart và Product
+    public CartItem(Cart cart, Product product, int quantity) {
+        this.cart = cart;
         this.product = product;
         this.quantity = quantity;
     }
 
-    // Phương thức tính tổng giá trị của sản phẩm trong giỏ hàng
-    public double getTotalPrice() {
-        return product.getPrice() * quantity;
+
+    public java.math.BigDecimal getTotalPrice() {
+        return product.getPrice().multiply(java.math.BigDecimal.valueOf(quantity));
     }
 }

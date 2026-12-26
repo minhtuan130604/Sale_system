@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head('Обзор магазина')}"></head>
+<body>
+<header th:replace="~{layout :: admin}"></header>
+<main>
+<div class="row wrap"><h1>Обзор магазина</h1>
+<form action="/admin/revenue" class="row"><input type="month" name="month" aria-label="Месяц" th:value="${period}"><button>Показать</button></form></div>
+<p class="notice" th:if="${error}" th:text="${error}"></p>
+<section class="monthly">
+    <div><small>Выручка за месяц</small><h2 th:text="${@storeView.rubles(report.revenue)}"></h2></div>
+    <div><small>Завершено заказов</small><h2 th:text="${report.count}"></h2></div>
+    <div><small>Продано товаров</small><h2 th:text="${report.units}"></h2></div>
+</section>
+<div class="checkout">
+    <section class="panel"><div class="row"><h3>Последние заказы</h3><a href="/admin/orders">Все →</a></div>
+        <p class="empty" th:if="${recent.empty}">Здесь появятся первые заказы магазина.</p>
+        <a class="item" href="/admin/orders" th:each="o:${recent}"><b th:text="|№ ${o.id}|"></b><span class="grow" translate="no" th:text="${o.user.name}"></span><span class="badge" th:text="${o.statusLabel}"></span><b th:text="${@storeView.rubles(o.totalPrice)}"></b></a>
+    </section>
+    <section class="panel"><h3>Лидеры продаж</h3><p class="empty" th:if="${report.top.empty}">В этом месяце ещё нет завершённых продаж.</p>
+        <p class="row" th:each="p : ${report.top}"><span th:text="${p.productName}"></span><b th:text="|${p.quantitySold} шт.|"></b></p>
+    </section>
+</div>
+<div class="heading row"><h3>За всё время</h3></div>
+<div class="stats">
+    <a class="panel" href="/admin/products"><svg aria-hidden="true"><use href="/assets/icons.svg#box"/></svg> Товары <strong th:text="${totalProducts}"></strong></a>
+    <a class="panel" href="/admin/orders"><svg aria-hidden="true"><use href="/assets/icons.svg#bag"/></svg> Заказы <strong th:text="${totalOrders}"></strong></a>
+    <a class="panel" href="/admin/users"><svg aria-hidden="true"><use href="/assets/icons.svg#user"/></svg> Покупатели <strong th:text="${totalCustomers}"></strong></a>
+</div>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body></html>

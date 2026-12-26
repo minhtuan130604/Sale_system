@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Ошибка')}"></head>
+<body>
+<header th:replace="~{layout :: guest}"></header>
+<main>
+<section class="panel narrow"><h2 th:text="${status == 404 ? 'Страница не найдена' : 'Запрос не выполнен'}"></h2>
+<p th:text="${status == 403 ? 'Недостаточно прав или истекло время сеанса.' : 'Обновите страницу и проверьте данные.'}"></p>
+<a href="/">На главную →</a></section>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

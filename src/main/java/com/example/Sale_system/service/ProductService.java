@@ -1,72 +1,46 @@
 package com.example.Sale_system.service;
 
+import com.example.Sale_system.model.CatalogCategories;
 import com.example.Sale_system.model.Product;
 import com.example.Sale_system.repository.ProductRepository;
+import jakarta.persistence.criteria.Predicate;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
-
-import java.util.Comparator;
-import java.util.List;
-import java.util.Optional;
+import java.math.BigDecimal;
+import java.util.*;
 
 @Service
+@RequiredArgsConstructor
 public class ProductService {
-    private final ProductRepository productRepository;
+    private final ProductRepository products;
 
-    public ProductService(ProductRepository productRepository) {
-        this.productRepository = productRepository;
-    }
+    public record Filter(String keyword, String category, BigDecimal minPrice, BigDecimal maxPrice, String sort) {}
 
-    public List<Product> getAllProducts() {
-        return productRepository.findAll();
-    }
-
-    public Optional<Product> getProductById(Long id) {
-        return productRepository.findById(id);
-    }
-
-    public Product createProduct(Product product) {
-        return productRepository.save(product);
-    }
-
-    public Product updateProduct(Long id, Product updatedProduct) {
-        return productRepository.findById(id).map(product -> {
-            product.setName(updatedProduct.getName());
-            product.setDescription(updatedProduct.getDescription());
-            product.setPrice(updatedProduct.getPrice());
-            return productRepository.save(product);
-        }).orElseThrow(() -> new RuntimeException("Sản phẩm không tồn tại"));
-    }
-
-    public void deleteProduct(Long id) {
-        productRepository.deleteById(id);
-    }
-
-    // Lấy danh sách sản phẩm với bộ lọc đầy đủ
-    public List<Product> getFilteredProducts(String category, Double minPrice, Double maxPrice, String sort) {
-        List<Product> filteredProducts;
-
-        if (category != null && !category.isEmpty()) {
-            filteredProducts = productRepository.findByCategory(category);
-        } else {
-            filteredProducts = productRepository.findAll();
-        }
-
-        if (minPrice != null && maxPrice != null) {
-            filteredProducts = filteredProducts.stream()
-                    .filter(p -> p.getPrice() >= minPrice && p.getPrice() <= maxPrice)
-                    .toList();
-        }
-
-        if ("asc".equalsIgnoreCase(sort)) {
-            filteredProducts = filteredProducts.stream()
-                    .sorted(Comparator.comparing(Product::getPrice))
-                    .toList();
-        } else if ("desc".equalsIgnoreCase(sort)) {
-            filteredProducts = filteredProducts.stream()
-                    .sorted(Comparator.comparing(Product::getPrice).reversed())
-                    .toList();
-        }
-
-        return filteredProducts;
+    public Page<Product> search(Filter f, int page) {
+        Sort sort = switch (Objects.toString(f.sort(), "")) {
+            case "asc" -> Sort.by("price");
+            case "desc" -> Sort.by("price").descending();
+            default -> Sort.unsorted();
+        };
+        return products.findAll((root, query, cb) -> {
+            List<Predicate> filters = new ArrayList<>();
+            if (f.category() != null && !f.category().isBlank()) filters.add(cb.equal(root.get("category"), f.category()));
+            if (f.keyword() != null && !f.keyword().isBlank()) {
+                String keyword = f.keyword().strip().toLowerCase(Locale.ROOT);
+                String term = keyword.replace("!", "!!").replace("%", "!%").replace("_", "!_");
+                String pattern = "%" + term + "%";
+                Predicate match = cb.or(cb.like(cb.lower(root.get("name")), pattern, '!'),
+                        cb.like(cb.lower(root.get("description")), pattern, '!'));
+                var groups = CatalogCategories.LABELS.entrySet().stream()
+                        .filter(e -> e.getValue().toLowerCase(Locale.ROOT).contains(keyword)
+                                || CatalogCategories.VI.getOrDefault(e.getKey(),"").contains(keyword))
+                        .map(Map.Entry::getKey).toList();
+                filters.add(groups.isEmpty() ? match : cb.or(match, root.get("category").in(groups)));
+            }
+            if (f.minPrice() != null) filters.add(cb.ge(root.get("price"), f.minPrice()));
+            if (f.maxPrice() != null) filters.add(cb.le(root.get("price"), f.maxPrice()));
+            return cb.and(filters.toArray(Predicate[]::new));
+        }, PageRequest.of(Math.max(0, page), 12, sort.and(Sort.by("id"))));
     }
 }

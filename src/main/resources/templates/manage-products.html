@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Товары')}"></head>
+<body>
+<header th:replace="~{layout :: admin}"></header>
+<main>
+<h1>Товары</h1>
+<form id="filters" class="row wrap" action="/admin/products">
+    <input name="keyword" placeholder="Поиск товаров" th:value="${filter.keyword}"><select th:replace="~{layout :: categories(${filter.category})}"></select>
+    <button>Найти</button><a class="btn" href="/admin/product/add">+ Новый товар</a>
+</form>
+<div class="panel"><div th:each="p : ${products}" class="item">
+    <img th:if="${p.imageUrl}" th:src="${p.imageUrl}" alt=""><b class="grow" th:text="${p.name}"></b>
+    <strong th:text="${@storeView.rubles(p.price)}"></strong>
+    <a th:href="@{/admin/product/{id}/edit(id=${p.id})}">Изменить</a>
+    <form data-confirm="Удалить товар?" method="post" th:action="@{/admin/product/{id}/delete(id=${p.id})}"><button class="link">Удалить</button></form>
+</div><p th:if="${products.empty}">Товары не найдены</p></div>
+<div th:replace="~{layout :: pager}"></div>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

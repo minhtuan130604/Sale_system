@@ -1,20 +1,10 @@
 package com.example.Sale_system.repository;
 
 import com.example.Sale_system.model.Product;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
-import java.util.List;
+import org.springframework.data.jpa.repository.*;
 
-@Repository
-public interface ProductRepository extends JpaRepository<Product, Long> {
-
-    List<Product> findByCategory(String category); // Bây giờ phương thức này sẽ hoạt động đúng
-
-    List<Product> findByPriceBetween(Double minPrice, Double maxPrice);
-
-    List<Product> findAllByOrderByPriceAsc();
-
-    List<Product> findAllByOrderByPriceDesc();
-
-    List<Product> findByNameContaining(String keyword);
+public interface ProductRepository extends JpaRepository<Product, Long>, JpaSpecificationExecutor<Product> {
+    @Query("select p from Product p where p.id in (select min(x.id) from Product x group by x.category)")
+    java.util.List<Product> categoryCovers();
+    java.util.Optional<Product> findFirstByNameIgnoreCase(String name);
 }

@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Профиль')}"></head>
+<body>
+<header th:replace="~{layout :: store}"></header>
+<main>
+<div class="account"><aside><h2>Мой аккаунт</h2><a href="/dashboard/orders">Заказы →</a><a href="/dashboard/favorites">Избранное →</a><a href="/dashboard/support">Поддержка →</a><form method="post" th:action="@{/auth/logout}"><button class="link">Выйти</button></form></aside><form class="panel stack" th:action="@{/dashboard/profile/update}" method="post">
+    <h1>Профиль</h1><p th:if="${param.saved}">Изменения сохранены</p><p th:if="${param.error}">Проверьте данные</p>
+    <label>Имя<input name="name" required maxlength="100" th:value="${user?.name}"></label>
+    <label>Электронная почта<input type="email" name="email" required maxlength="200" th:value="${user?.email}"></label>
+    <label>Телефон<input name="phone" type="tel" required maxlength="32" th:value="${user?.phone}"></label>
+    <label>Новый пароль, если хотите его сменить<input name="password" type="password" minlength="8" maxlength="72" placeholder="Не менее 8 символов" autocomplete="new-password"></label><button>Сохранить</button>
+</form>
+</div></main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

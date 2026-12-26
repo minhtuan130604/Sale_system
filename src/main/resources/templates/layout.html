@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title + ' · L&amp;P'}"></title>
+    <script src="/assets/preferences.js"></script>
+    <link rel="stylesheet" href="/assets/store.css">
+    <script defer src="/assets/shop.js"></script>
+</head>
+<body>
+<a th:fragment="logo" class="logo" href="/" aria-label="L&P — главная">L&amp;P<i></i></a>
+<div th:fragment="preferences" class="preferences">
+    <div class="utility">
+        <span class="pickup"><svg aria-hidden="true"><use href="/assets/icons.svg#box"/></svg>Самовывоз</span>
+        <label class="locale">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
+            <select id="language" aria-label="Язык"><option value="ru" lang="ru">Русский</option><option value="vi" lang="vi">Tiếng Việt</option></select>
+        </label>
+        <button type="button" id="theme" aria-pressed="false" aria-label="Тёмная тема">
+            <svg class="moon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 14A9 9 0 0 1 10 4a8.6 8.6 0 1 0 10 10Z"/></svg>
+            <svg class="sun" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg>
+            <span class="moon">Тёмная</span><span class="sun">Светлая</span>
+        </button>
+    </div>
+</div>
+<header th:fragment="store" class="store">
+    <div th:replace="~{layout :: preferences}"></div>
+    <nav>
+        <a th:replace="~{layout :: logo}"></a>
+        <button class="menu" type="button" aria-haspopup="dialog" aria-controls="catalog-panel"><svg aria-hidden="true"><use href="/assets/icons.svg#grid"/></svg>Каталог</button>
+        <form class="search" action="/dashboard/products">
+            <input type="search" name="keyword" aria-label="Поиск" placeholder="Поиск по магазину" th:value="${param.keyword}">
+            <button aria-label="Найти"><svg aria-hidden="true"><use href="/assets/icons.svg#search"/></svg></button>
+        </form>
+        <a th:href="${#authorization.expression('isAuthenticated()')} ? @{/dashboard/favorites} : @{/auth/login(next='/dashboard/favorites')}" aria-label="Избранное"><svg aria-hidden="true"><use href="/assets/icons.svg#heart"/></svg><span>Избранное</span></a>
+        <a sec:authorize="isAuthenticated()" href="/dashboard/orders" aria-label="Заказы"><svg aria-hidden="true"><use href="/assets/icons.svg#box"/></svg><span>Заказы</span></a>
+        <a class="basket" th:href="${#authorization.expression('isAuthenticated()')} ? @{/dashboard/cart} : @{/auth/login(next='/dashboard/cart')}" aria-label="Корзина"><svg aria-hidden="true"><use href="/assets/icons.svg#bag"/></svg><span>Корзина</span><b sec:authorize="isAuthenticated()" id="count" hidden></b></a>
+        <a sec:authorize="isAuthenticated()" href="/dashboard/profile" aria-label="Профиль"><svg aria-hidden="true"><use href="/assets/icons.svg#user"/></svg><span>Профиль</span></a>
+        <a sec:authorize="isAnonymous()" href="/auth/login" aria-label="Войти"><svg aria-hidden="true"><use href="/assets/icons.svg#user"/></svg><span>Войти</span></a>
+    </nav>
+    <dialog id="catalog-panel" aria-labelledby="catalog-title" th:with="tiles=${tiles != null ? tiles : @storeView.categoryTiles()}">
+        <div class="dialog-body">
+            <div class="row dialog-title">
+                <h2 id="catalog-title">Каталог</h2>
+                <a class="all-items" href="/dashboard/products">Все товары →</a>
+                <button class="dismiss" type="button" aria-label="Закрыть">×</button>
+            </div>
+            <div class="tiles" id="groups">
+                <section th:each="group : ${@storeView.departments(tiles)}">
+                    <h3 th:text="${group.key}"></h3>
+                    <a th:each="categoryCode : ${group.value}" th:href="@{/dashboard/products(category=${categoryCode})}" th:attr="data-type=${categoryCode}">
+                        <span class="thumb"><img loading="lazy" th:if="${tiles[#vars.categoryCode].imageUrl}" th:src="${tiles[#vars.categoryCode].imageUrl}" alt=""></span>
+                        <span th:text="${categories[#vars.categoryCode]}"></span>
+                        <svg aria-hidden="true"><use href="/assets/icons.svg#arrow"/></svg>
+                    </a>
+                </section>
+            </div>
+        </div>
+    </dialog>
+</header>
+<header th:fragment="admin" class="backoffice">
+    <div th:replace="~{layout :: preferences}"></div>
+    <nav>
+        <a th:replace="~{layout :: logo}"></a>
+        <small>Управление</small>
+        <a href="/admin/dashboard"><svg aria-hidden="true"><use href="/assets/icons.svg#grid"/></svg>Обзор</a>
+        <a href="/admin/orders"><svg aria-hidden="true"><use href="/assets/icons.svg#bag"/></svg>Заказы</a>
+        <a href="/admin/products"><svg aria-hidden="true"><use href="/assets/icons.svg#box"/></svg>Товары</a>
+        <a href="/admin/users"><svg aria-hidden="true"><use href="/assets/icons.svg#user"/></svg>Пользователи</a>
+        <a href="/admin/support"><svg aria-hidden="true"><use href="/assets/icons.svg#chat"/></svg>Поддержка</a>
+        <a href="/"><svg aria-hidden="true"><use href="/assets/icons.svg#arrow"/></svg>В магазин</a>
+    </nav>
+</header>
+<header th:fragment="guest" class="guest">
+    <div th:replace="~{layout :: preferences}"></div><nav><a th:replace="~{layout :: logo}"></a><a href="/">Вернуться в магазин <svg aria-hidden="true"><use href="/assets/icons.svg#arrow"/></svg></a></nav></header>
+<footer th:fragment="footer">
+    <a th:replace="~{layout :: logo}"></a>
+    <a href="/dashboard/products">Каталог</a>
+    <a href="/dashboard/about">О проекте</a>
+    <a sec:authorize="isAuthenticated()" href="/dashboard/support">Поддержка</a>
+    <a sec:authorize="hasRole('ADMIN')" href="/admin/dashboard">Управление</a>
+    <form sec:authorize="isAuthenticated()" method="post" th:action="@{/auth/logout}"><button class="link">Выйти</button></form>
+    <div id="toast" role="status" hidden><span></span><a href="/dashboard/cart">В корзину →</a></div>
+</footer>
+<span th:fragment="money(value)" th:text="${@storeView.rubles(value)}"></span>
+<select th:fragment="categories(chosen)" name="category" aria-label="Категория">
+    <option value="">Все категории</option>
+    <option th:each="c : ${categories}" th:value="${c.key}" th:selected="${chosen == c.key}" th:text="${c.value}"></option>
+</select>
+<div th:fragment="favorite(p,liked)" class="heart">
+    <form sec:authorize="isAuthenticated()" method="post" th:action="@{/dashboard/favorites/{id}(id=${p.id})}" th:attr="data-save=${p.id}">
+        <button aria-label="Избранное" th:attr="aria-pressed=${liked}"><svg aria-hidden="true"><use href="/assets/icons.svg#heart"/></svg></button>
+    </form>
+    <a sec:authorize="isAnonymous()" aria-label="Войти и сохранить" th:href="@{/auth/login(next=|/dashboard/products/${p.id}|)}"><svg aria-hidden="true"><use href="/assets/icons.svg#heart"/></svg></a>
+</div>
+<div th:fragment="buy(p)" class="buy">
+    <form sec:authorize="isAuthenticated()" method="post" th:action="@{/dashboard/cart/add/{id}(id=${p.id})}" th:attr="data-add=${p.id}">
+        <button th:disabled="${p.price == null}" aria-label="В корзину"><svg aria-hidden="true"><use href="/assets/icons.svg#bag"/></svg><span>В корзину</span></button>
+    </form>
+    <a sec:authorize="isAnonymous()" class="btn" aria-label="Войти для покупки" th:href="@{/auth/login(next=|/dashboard/products/${p.id}|)}"><svg aria-hidden="true"><use href="/assets/icons.svg#bag"/></svg><span>Войти для покупки</span></a>
+</div>
+<div th:fragment="cards(fav)" class="cards">
+    <article th:each="p : ${products}">
+        <div th:replace="~{layout :: favorite(${p},${fav or saved.contains(p.id)})}"></div>
+        <a th:href="@{/dashboard/products/{id}(id=${p.id})}">
+            <div class="photo"><img th:if="${p.imageUrl}" th:src="${p.imageUrl}" th:alt="${p.name}"></div>
+            <small th:text="${categories.getOrDefault(p.category,p.category)}"></small>
+            <h3 th:text="${p.name}"></h3>
+            <p data-spec="" th:text="${p.description}"></p>
+        </a>
+        <div class="row"><strong th:text="${@storeView.rubles(p.price)}"></strong>
+            <div th:replace="~{layout :: buy(${p})}"></div>
+        </div>
+    </article>
+</div>
+<div th:fragment="pager" class="pager" th:if="${result.totalPages > 1}">
+    <button form="filters" name="page" th:value="${result.number - 1}" th:disabled="${result.first}">Назад</button>
+    <span th:text="|${result.number+1} / ${result.totalPages}|"></span>
+    <button form="filters" name="page" th:value="${result.number + 1}" th:disabled="${result.last}">Далее</button>
+</div>
+</body></html>

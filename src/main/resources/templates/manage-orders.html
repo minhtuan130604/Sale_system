@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Заказы')}"></head>
+<body>
+<header th:replace="~{layout :: admin}"></header>
+<main>
+<h1>Заказы</h1><div class="tools"><input type="search" id="find-order" placeholder="Номер заказа или имя" aria-label="Поиск заказов"><select id="state" aria-label="Статус"><option value="">Все статусы</option><option value="Pending">Ожидают подтверждения</option><option value="Processing">В обработке</option><option value="Shipped">Отправлены</option><option value="Completed">Завершены</option><option value="Cancelled">Отменены</option></select></div><p id="no-orders" hidden>Заказы не найдены</p>
+<p th:if="${orders.empty}">Заказов пока нет</p>
+<section class="panel" th:each="o : ${orders}" th:attr="data-state=${o.status}">
+    <div class="row wrap"><strong th:text="|№ ${o.id} · ${o.user.name}|"></strong>
+        <small th:text="${#temporals.format(o.orderDate,'dd.MM.yyyy · HH:mm')}"></small>
+        <span class="badge" th:text="${o.statusLabel}"></span></div>
+    <p th:each="item : ${o.orderItems}" th:text="|${item.productName} × ${item.quantity}|"></p>
+    <div class="row wrap"><strong th:text="${@storeView.rubles(o.totalPrice)}"></strong>
+        <form class="row wrap" th:unless="${o.transitions.empty}" th:action="@{/admin/order/{id}/update-status(id=${o.id})}" method="post">
+            <select name="status" aria-label="Новый статус"><option th:each="s : ${o.transitions}" th:value="${s.name()}" th:text="${s.label}"></option></select>
+            <button>Обновить</button>
+        </form></div>
+</section>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

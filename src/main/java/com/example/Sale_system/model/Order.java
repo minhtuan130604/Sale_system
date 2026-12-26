@@ -3,52 +3,40 @@ package com.example.Sale_system.model;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
-@Setter
 @Getter
+@Setter
 @Entity
-@Table(name = "orders") // Đặt tên bảng trong cơ sở dữ liệu
+@Table(name = "orders")
 public class Order {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "user_id")
+    private User user;
     @Column(nullable = false)
-    private String userId; // ID của người dùng đặt hàng
-
+    private String status = OrderStatus.Pending.name();
     @Column(nullable = false)
-    private String status; // Trạng thái đơn hàng (Chờ xác nhận, Đang giao, Đã nhận)
+    private LocalDateTime orderDate = LocalDateTime.now();
+    private LocalDateTime deliveryDate;
+    private boolean completed;
+    @Column(precision = 19, scale = 2)
+    private BigDecimal totalPrice;
+    private String paymentMethod;
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
+    private List<OrderItem> orderItems = new ArrayList<>();
 
-    @Column(nullable = false)
-    private LocalDateTime orderDate; // Ngày đặt hàng
+    public String getStatusLabel() {
+        try { return OrderStatus.from(status).label; }
+        catch (IllegalArgumentException e) { return status; }
+    }
 
-    private LocalDateTime deliveryDate; // Ngày giao hàng dự kiến
-
-    private boolean completed; // Đã hoàn thành hay chưa
-
-    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    @JoinColumn(name = "order_id") // Liên kết với bảng CartItem
-    private List<CartItem> cartItems;
-
-    private Double totalPrice; // Tổng tiền cần thanh toán
-    private String paymentMethod; // Phương thức thanh toán (Ví điện tử, Thẻ, COD)
-
-    // Constructor mặc định
-    public Order() {}
-
-    // Constructor đầy đủ
-    public Order(String userId, String status, LocalDateTime orderDate, LocalDateTime deliveryDate,
-                 boolean completed, List<CartItem> cartItems, Double totalPrice, String paymentMethod) {
-        this.userId = userId;
-        this.status = status;
-        this.orderDate = orderDate;
-        this.deliveryDate = deliveryDate;
-        this.completed = completed;
-        this.cartItems = cartItems;
-        this.totalPrice = totalPrice;
-        this.paymentMethod = paymentMethod;
+    public List<OrderStatus> getTransitions() {
+        try { return OrderStatus.from(status).next(); }
+        catch (IllegalArgumentException e) { return List.of(); }
     }
 }

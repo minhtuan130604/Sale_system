@@ -1,84 +1,31 @@
-<!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.w3.org/1999/xhtml">
-<head>
-    <meta charset="UTF-8">
-    <title>Đăng nhập</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}">
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            background-color: #f2f2f2;
-        }
-
-        .login-container {
-            background: white;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-            width: 300px;
-            text-align: center;
-        }
-
-        h2 {
-            color: #007bff;
-        }
-
-        input {
-            width: 100%;
-            padding: 10px;
-            margin: 10px 0;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-        }
-
-        button {
-            width: 100%;
-            padding: 10px;
-            background-color: #007bff;
-            color: white;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-        }
-
-        button:hover {
-            background-color: #0056b3;
-        }
-
-        .error-message {
-            color: red;
-            margin-bottom: 10px;
-        }
-
-        .register-link {
-            margin-top: 10px;
-            color: #007bff;
-        }
-    </style>
-</head>
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Вход в магазин')}"></head>
 <body>
-
-<div class="login-container">
-    <h2>Đăng nhập</h2>
-
-    <!-- Hiển thị thông báo lỗi nếu có -->
-    <div th:if="${param.error}">
-        <p class="error-message">Tài khoản hoặc mật khẩu không đúng!</p>
-    </div>
-
-
-    <form th:action="@{/auth/login}" method="post">
-    <input type="text" name="username" placeholder="Tên đăng nhập" required/>
-        <input type="password" name="password" placeholder="Mật khẩu" required/>
-        <button type="submit">Đăng nhập</button>
+<header th:replace="~{layout :: guest}"></header>
+<main>
+<div class="auth">
+    <div class="intro"><small>L&amp;P &nbsp; / &nbsp; Электроника</small></div>
+    <section class="panel stack"><h2>Вход в аккаунт</h2><p th:if="${!#strings.isEmpty(next)}">После входа вы вернётесь к покупкам.</p>
+    <p class="notice" th:if="${param.error}">Неверный логин или пароль</p>
+    <p class="notice" th:if="${param.registered}">Аккаунт создан. Войдите в магазин.</p>
+    <form class="stack" th:action="@{/auth/login}" method="post"><input type="hidden" name="next" th:value="${next}">
+        <label>Логин<input name="username" required autocomplete="username"></label>
+        <label>Пароль<input type="password" name="password" required autocomplete="current-password"></label>
+        <button>Войти <svg aria-hidden="true"><use href="/assets/icons.svg#arrow"/></svg></button>
     </form>
-
-    <p class="register-link">Chưa có tài khoản? <a th:href="@{/auth/register}">Đăng ký ngay</a></p>
+    <a href="/auth/register">Создать аккаунт</a>
+    <div class="notice" th:if="${demo}">
+        <b>Демо · Вход без ввода пароля</b>
+        <form class="row wrap" th:action="@{/auth/login}" method="post" style="margin-top:10px"><input type="hidden" name="next" th:value="${next}">
+            <input type="hidden" name="password" value="local-demo">
+            <button type="submit" name="username" value="buyer">Покупатель</button>
+            <button type="submit" name="username" value="admin">Администратор</button>
+        </form>
+    </div>
+    </section>
 </div>
-
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
 </body>
 </html>

@@ -1,75 +1,68 @@
 package com.example.Sale_system.controller;
 
-import com.example.Sale_system.model.Product;
-import com.example.Sale_system.model.Review;
+import com.example.Sale_system.model.*;
+import com.example.Sale_system.repository.*;
+import com.example.Sale_system.security.CustomUserDetails;
 import com.example.Sale_system.service.ProductService;
-import com.example.Sale_system.service.ReviewService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
-
+import org.springframework.web.server.ResponseStatusException;
+import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Optional;
 
-@Controller // Chuyển từ @RestController sang @Controller để hiển thị giao diện HTML
+@Controller
+@RequiredArgsConstructor
 @RequestMapping("/dashboard/products")
 public class ProductController {
-    private final ProductService productService;
-    private final ReviewService reviewService;
-
-    public ProductController(ProductService productService, ReviewService reviewService) {
-        this.productService = productService;
-        this.reviewService = reviewService;
-    }
+    private final ProductService catalog;
+    private final ProductRepository products;
+    private final ReviewRepository reviews;
+    private final FavoriteRepository favorites;
 
     @GetMapping
-    public String showProductPage(Model model) {
-        List<Product> products = productService.getAllProducts();
-        model.addAttribute("products", products);
-        return "dashboard/products"; // Đảm bảo trả về đúng giao diện danh sách sản phẩm
-    }
+    String catalog(@ModelAttribute("filter") ProductService.Filter filter, @RequestParam(defaultValue="0") int page,
+                   @AuthenticationPrincipal CustomUserDetails user, Model model) {
+        var result = catalog.search(filter, page);
+        model.addAttribute("result", result);
 
-
-    @GetMapping("/{id}")
-    public Optional<Product> getProductById(@PathVariable Long id) {
-        return productService.getProductById(id);
-    }
-
-    @PostMapping
-    public Product createProduct(@RequestBody Product product) {
-        return productService.createProduct(product);
-    }
-
-    @PutMapping("/{id}")
-    public Product updateProduct(@PathVariable Long id, @RequestBody Product updatedProduct) {
-        return productService.updateProduct(id, updatedProduct);
-    }
-
-    @DeleteMapping("/{id}")
-    public void deleteProduct(@PathVariable Long id) {
-        productService.deleteProduct(id);
-    }
-
-    // Lấy danh sách đánh giá của sản phẩm
-    @GetMapping("/{id}/reviews")
-    public List<Review> getProductReviews(@PathVariable Long id) {
-        return reviewService.getReviewsByProductId(id);
-    }
-
-    // Gửi đánh giá mới
-    @PostMapping("/{id}/reviews")
-    public Review createReview(@PathVariable Long id, @RequestBody Review review) {
-        return reviewService.createReview(id, review);
+        model.addAttribute("products", result.getContent());
+        model.addAttribute("saved", user == null ? List.of() : favorites.findByUserIdOrderByIdDesc(user.getId()).stream()
+                .map(item -> item.getProduct().getId()).toList());
+        return "dashboard/products";
     }
 
     @GetMapping("/filter")
-    @ResponseBody // Trả về JSON thay vì HTML
-    public List<Product> filterProducts(
-            @RequestParam(required = false) String category,
-            @RequestParam(required = false) Double minPrice,
-            @RequestParam(required = false) Double maxPrice,
-            @RequestParam(required = false) String sort) {
+    @ResponseBody
+    List<Product> filter(@ModelAttribute ProductService.Filter filter, @RequestParam(defaultValue="0") int page) {
+        return catalog.search(filter, page).getContent();
+    }
 
-        return productService.getFilteredProducts(category, minPrice, maxPrice, sort);
+    private Product get(Long id) {
+        return products.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    }
+
+    @GetMapping("/{id}")
+    String details(@PathVariable Long id, Model model, @AuthenticationPrincipal CustomUserDetails user) {
+        model.addAttribute("liked", user != null && favorites.existsByUserIdAndProductId(user.getId(), id));
+        model.addAttribute("product", get(id));
+        model.addAttribute("reviews", reviews.findByProductId(id));
+        return "dashboard/product";
+    }
+
+    @GetMapping("/{id}/reviews")
+    @ResponseBody
+    List<Review> reviews(@PathVariable Long id) { return reviews.findByProductId(id); }
+
+    @PostMapping("/{id}/reviews")
+    String review(@PathVariable Long id, @RequestParam int rating, @RequestParam String comment,
+                  @AuthenticationPrincipal CustomUserDetails user) {
+        if (rating < 1 || rating > 5 || comment.isBlank() || comment.length() > 1000)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        reviews.save(new Review(get(id), user.getUsername(), rating, comment.strip(), LocalDateTime.now()));
+        return "redirect:/dashboard/products/" + id;
     }
 }

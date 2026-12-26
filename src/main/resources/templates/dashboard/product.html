@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head('Товар')}"></head>
+<body>
+<header th:replace="~{layout :: store}"></header>
+<main>
+<div class="crumb"><a href="/">Главная</a> / <a href="/dashboard/products">Каталог</a> / <a th:href="@{/dashboard/products(category=${product.category})}" th:text="${categories.getOrDefault(product.category,product.category)}"></a></div>
+<section class="product">
+    <div class="stage"><img th:if="${product.imageUrl}" th:src="${product.imageUrl}" th:alt="${product.name}"></div>
+    <div class="copy">
+        <small th:text="|Артикул LP-${product.id}|"></small>
+        <h1 th:text="${product.name}"></h1>
+        <p data-spec="" th:text="${product.description}"></p>
+        <a class="review-link" href="#reviews" th:text="|Отзывы (${reviews.size()}) ↓|"></a>
+        <h2 th:text="${@storeView.rubles(product.price)}"></h2>
+        <div class="row"><div th:replace="~{layout :: buy(${product})}"></div><div th:replace="~{layout :: favorite(${product},${liked})}"></div></div>
+        <div class="info"><svg aria-hidden="true"><use href="/assets/icons.svg#box"/></svg> Самовывоз после подтверждения</div>
+        <div class="info"><svg aria-hidden="true"><use href="/assets/icons.svg#bag"/></svg> Оплата при получении</div>
+    </div>
+</section>
+<div class="heading row" id="reviews"><h2>Отзывы <sup th:text="${reviews.size()}"></sup></h2></div>
+<div class="checkout"><section>
+    <p class="panel" th:if="${reviews.empty}">У этого товара пока нет отзывов.</p>
+    <div class="panel" th:each="r : ${reviews}"><div class="row"><b translate="no" th:text="${r.username}"></b><span class="stars" th:text="|★ ${r.rating} / 5|"></span></div><p translate="no" th:text="${r.comment}"></p></div>
+</section>
+<form sec:authorize="isAuthenticated()" class="panel stack" method="post" th:action="@{/dashboard/products/{id}/reviews(id=${product.id})}">
+    <label>Оценка<select name="rating"><option th:each="n : ${#numbers.sequence(5,1,-1)}" th:text="${n}"></option></select></label>
+    <textarea name="comment" required maxlength="1000" placeholder="Расскажите о товаре"></textarea><button>Оставить отзыв</button>
+</form>
+<a sec:authorize="isAnonymous()" class="btn" th:href="@{/auth/login(next=|/dashboard/products/${product.id}|)}">Войти и написать отзыв</a></div>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body></html>

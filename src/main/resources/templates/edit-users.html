@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Пользователь')}"></head>
+<body>
+<header th:replace="~{layout :: admin}"></header>
+<main>
+<h1>Пользователь</h1>
+<form class="panel stack narrow" th:action="@{/admin/user/{id}/edit(id=${user.id})}" method="post">
+    <label>Имя<input name="name" required maxlength="100" th:value="${user?.name}"></label>
+    <label>Электронная почта<input type="email" name="email" required maxlength="200" th:value="${user?.email}"></label>
+    <label>Телефон<input name="phone" type="tel" required maxlength="32" th:value="${user?.phone}"></label>
+    <label>Роль<select name="role"><option value="ROLE_ADMIN" th:selected="${user.role == 'ROLE_ADMIN'}">Администратор</option>
+    <option value="ROLE_CUSTOMER" th:selected="${user.role == 'ROLE_CUSTOMER'}">Покупатель</option></select></label>
+    <button>Сохранить</button>
+</form>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>
